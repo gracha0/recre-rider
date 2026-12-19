@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </div>
 
 <script>
-{
+(function () {
 // ---------- utilitaires ----------
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -902,7 +902,7 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('inst')
 addEventListener('resize', resize);
 for (const step of [resize, renderMenu]) { try { step(); } catch (e) { window.__err && window.__err(e.message + ' [' + step.name + ']'); } }
 requestAnimationFrame(loop);
-}
+})();
 </script>
 </body>
 </html>
