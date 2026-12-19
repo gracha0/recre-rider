@@ -10,6 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Récré Rider">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+window.__err=function(m){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#f4ecd6;color:#1c1f3a;font:14px/1.3 system-ui;padding:10px;border-radius:6px;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d);}d.textContent+= 'Erreur : '+m+'\n';}catch(e){}};
+window.addEventListener('error',function(e){window.__err(e.message+' (ligne '+e.lineno+')');});
+window.addEventListener('unhandledrejection',function(e){window.__err(String(e.reason));});
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -40,7 +45,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sep{width:2px;height:26px;background:rgba(28,31,58,.35)}
 .hero{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:2vh}
 .logo{margin:0;display:flex;flex-direction:column;align-items:center;transform:rotate(-5deg)}
-.logo span{font-family:var(--cond);font-style:italic;font-weight:900;text-transform:uppercase;line-height:.86;font-size:clamp(64px,19vw,96px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 6px 0 var(--accent),8px 10px 0 rgba(8,12,34,.55)}
+.logo span{font-family:var(--cond);font-style:italic;font-weight:900;text-transform:uppercase;line-height:.86;font-size:clamp(64px,19vw,96px);color:#fff;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 3px 0 var(--ink),6px 7px 0 var(--accent),9px 11px 0 rgba(8,12,34,.55)}
 .logo .l2{color:var(--gold);margin-left:.6em}
 .tag{padding:6px 16px;font-size:24px;transform:rotate(-2deg)}
 .bottom{align-self:stretch;padding:28px 18px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(13,19,48,.85) 22%,#0d1330);display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -52,7 +57,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .lvb:not(:disabled):hover .t,.lvb.cur .t{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:4px;text-underline-offset:8px}
 .lvb:disabled{opacity:.45;cursor:not-allowed}
 .here{text-transform:none;font-style:normal;position:absolute;left:4px;top:-30px;padding:2px 12px 4px;font-size:20px;transform:rotate(-4deg);pointer-events:none;white-space:nowrap}
-.here::before{content:"★";position:absolute;left:-12px;top:-8px;color:var(--gold);font-family:system-ui;font-size:22px;-webkit-text-stroke:1px var(--ink)}
+.here::before{content:"★";position:absolute;left:-12px;top:-8px;color:var(--gold);font-family:system-ui;font-size:22px}
 .rule{width:100%;height:2px;background:rgba(244,236,214,.25)}
 .foot{display:flex;align-items:center;gap:12px;font-size:22px}
 .key{background:var(--paper);color:var(--ink);padding:3px 10px}
@@ -67,7 +72,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .how li{margin:5px 0}
 .how b{font-family:var(--cond);font-style:italic;text-transform:uppercase}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-#rTitle{font-family:var(--cond);font-style:italic;font-weight:900;font-size:64px;line-height:1;color:var(--accent);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+#rTitle{font-family:var(--cond);font-style:italic;font-weight:900;font-size:64px;line-height:1;color:var(--accent);text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink)}
 .stars{color:#e0a800;font-size:30px;letter-spacing:4px}
 .stat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;margin:10px 0 16px;font-size:24px}
 .stat span:nth-child(even){font-family:var(--cond);font-style:italic;font-weight:800;font-size:22px;text-align:right}
@@ -82,7 +87,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pad.on{transform:scale(.92);filter:brightness(1.2)}
 #pause{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;font-family:var(--cond);font-weight:900;font-size:20px}
 #pause[hidden]{display:none}
-#cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--cond);font-style:italic;font-weight:900;text-transform:uppercase;font-size:110px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:6px 7px 0 var(--accent)}
+#cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--cond);font-style:italic;font-weight:900;text-transform:uppercase;font-size:110px;color:#fff;text-shadow:-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),3px 3px 0 var(--ink),7px 8px 0 var(--accent)}
 @media (prefers-reduced-motion:reduce){.logo,.tag,.here{transform:none}}
 </style>
 </head>
@@ -790,11 +795,14 @@ function paintBg(t) {
 
 // ---------- boucle ----------
 function loop(t) {
+  requestAnimationFrame(loop);
+  try { step(t); } catch (e) { if (!loop.err) { loop.err = 1; window.__err && window.__err(e.message + ' [boucle]'); } }
+}
+function step(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
   if (mode === 'play' && G) update(dt);
   if (G && (mode === 'play' || mode === 'pause' || mode === 'end')) draw();
   else if (!$('menu').hidden || !$('how').hidden) paintBg(t / 1000);
-  requestAnimationFrame(loop);
 }
 
 // ---------- écrans ----------
@@ -891,8 +899,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e;
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('inst').textContent = 'Sur iPhone : Partager puis « Sur l’écran d’accueil » pour l’installer.';
 
-addEventListener('resize', resize); resize();
-renderMenu();
+addEventListener('resize', resize);
+for (const step of [resize, renderMenu]) { try { step(); } catch (e) { window.__err && window.__err(e.message + ' [' + step.name + ']'); } }
 requestAnimationFrame(loop);
 }
 </script>
