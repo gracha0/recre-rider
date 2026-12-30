@@ -14,6 +14,7 @@ namespace RecreRider
     {
         public static readonly float[] Lanes = { -3.6f, 0, 3.6f };
         public Track track; public readonly List<Obstacle> obs = new List<Obstacle>(); public readonly List<Pickup> picks = new List<Pickup>(); public readonly List<Gate> gates = new List<Gate>();
+        public static float View = 170; public static bool SmallShadows = false; static readonly HashSet<string> Small = new HashSet<string> { "Cloture", "Haie", "Lampadaire" };
         readonly List<(Transform t, float d)> decor = new List<(Transform, float)>(); readonly List<(float x, float d)> lampsAt = new List<(float, float)>(); readonly Light[] lampLights = new Light[4];
         System.Random rng; Light sun, headlight; static Font font;
         public static Font GameFont => font ? font : font = Resources.Load<Font>("Fonts/BarlowCondensed_800ExtraBold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -27,7 +28,7 @@ namespace RecreRider
         }
         public Transform Spawn(string model, float x, float d, float y = 0, float yaw = 0, float scale = 1)
         {
-            var g = Model(model, transform); var t = g.transform; Place(t, x, d, y, yaw); t.localScale *= scale; return t;
+            var g = Model(model, transform); var t = g.transform; if (!SmallShadows && Small.Contains(model)) foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off; Place(t, x, d, y, yaw); t.localScale *= scale; return t;
         }
         public void Place(Transform t, float x, float d, float y = 0, float yaw = 0) { t.position = track.At(x, d, y); t.rotation = Quaternion.Euler(0, track.Yaw(d) * Mathf.Rad2Deg + yaw, 0); }
         float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
@@ -42,7 +43,7 @@ namespace RecreRider
                 St("Bordure", "Bordure", 6, 0, 6.001f, .13f); St("Bordure", "Bordure", 6.001f, .13f, 6.25f, .13f); St("Trottoir", "Dalles", 6.25f, .13f, 9.2f, .13f); St("Jardin", "Herbe", 9.2f, .1f, 70, .1f);
                 Houses(s, def); Street(s, def);
             }
-            for (float d = a; d < z; d += 5) track.Strip("Ligne", transform, Mat("Marquage"), -.07f, .008f, .07f, .008f, d, d + 3);
+            track.Strip("Ligne", transform, Mat("Marquage"), -.07f, .008f, .07f, .008f, a, z, 5, 3);
             Spawn("Portail", 9.7f, 0, .1f, -90);
             Lighting(def);
             rng = new System.Random(seed); Course(def, diff);
@@ -138,7 +139,7 @@ namespace RecreRider
         /// <summary>N'affiche que ce qui est proche et déplace les lumières de nuit.</summary>
         public void Tick(float d, float x, float time)
         {
-            foreach (var (t, q) in decor) { bool v = q > d - 28 && q < d + 230; if (t.gameObject.activeSelf != v) t.gameObject.SetActive(v); }
+            foreach (var (t, q) in decor) { bool v = q > d - 28 && q < d + View; if (t.gameObject.activeSelf != v) t.gameObject.SetActive(v); }
             // les textes 3D se dessinent par-dessus tout : on ne les montre que de près
             foreach (var g in gates) foreach (var l in g.labels) if (l) { bool v = g.d > d - 4 && g.d < d + 120; if (l.gameObject.activeSelf != v) l.gameObject.SetActive(v); }
             foreach (var p in picks)

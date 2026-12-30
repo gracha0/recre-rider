@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 22f3368800d734b5695bf298a798748d
+guid: 9406468e40a834c0a82f9967ef0d5aa0
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -12,23 +12,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Basket26364f
-    second: {fileID: 2100000, guid: a1bc8cd8442fc40ad8cf2029fa32b063, type: 2}
+      name: Baskete88aa8
+    second: {fileID: 2100000, guid: 9759ac3cc74124978a462c4ee1578e79, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Cartabled9483a
-    second: {fileID: 2100000, guid: 42e5541a848c64e02a90f23b656ec157, type: 2}
+      name: Cartablef2c94c
+    second: {fileID: 2100000, guid: 242858b54a4cd4ce4b59708307443b79, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Casque2a2d34
-    second: {fileID: 2100000, guid: d3a7b3311570d4cc2b965c11cff1e225, type: 2}
+      name: Casquee8e4ea
+    second: {fileID: 2100000, guid: 599f2b390e66947e4a202668ba73bcbc, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Cheveux2a1a14
-    second: {fileID: 2100000, guid: 5e90df4696ecf4b41bc27eba681fbe12, type: 2}
+      name: Cheveux120e10
+    second: {fileID: 2100000, guid: 9b58c97776279459e85a431d8c5fad67, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,8 +42,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Jean4b4a48
-    second: {fileID: 2100000, guid: 92c687b0c471549d1b9c4ad80ee8fbdf, type: 2}
+      name: Jean22263f
+    second: {fileID: 2100000, guid: d10681d0a480b4bb88b8e60a4034d6e0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -62,8 +62,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Peau_cf9a74
-    second: {fileID: 2100000, guid: 868d9ccf9c5b0444382ac24748766d0b, type: 2}
+      name: Peau_e2b08c
+    second: {fileID: 2100000, guid: 82ba7f04a87a04f03ad0c72eaae4a64e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -77,8 +77,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Tissu5b8f72
-    second: {fileID: 2100000, guid: a823fb9dd8b6b4fd2abc0d8aeb6823aa, type: 2}
+      name: Tissu7a8fe0
+    second: {fileID: 2100000, guid: 09633d735dae54911b71a4de4f1d67ee, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
@@ -106,7 +106,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
@@ -132,7 +132,7 @@ ModelImporter:
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
-    generateMeshLods: 0
+    generateMeshLods: 1
     meshLodGenerationFlags: 0
     maximumMeshLod: -1
     meshOptimizationFlags: -1

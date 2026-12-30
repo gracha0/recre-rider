@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace RecreRider
@@ -7,18 +9,22 @@ namespace RecreRider
     /// <summary>Point d'entrée : menus, commandes, caméra, affichage en course.</summary>
     public class Game : MonoBehaviour
     {
-        Race race; Sfx sfx; Camera cam; ParticleSystem fx; RectTransform safe, menu, hud, result, pausePane, quizBox; Text quizQ, rankT, scoreT, comboT, speedT, countT, flashT, heartsT, memoTimer; readonly Text[] ans = new Text[3]; Image energy; RectTransform[] dots;
-        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; float menuT;
+        internal Race race; Sfx sfx; Camera cam; ParticleSystem fx; RectTransform safe, menu, hud, result, pausePane, quizBox; Text quizQ, rankT, scoreT, comboT, speedT, countT, flashT, heartsT, memoTimer; readonly Text[] ans = new Text[3]; Image energy; RectTransform[] dots;
+        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; float menuT, frame = 1 / 60f, settle = .3f; bool sized; public static bool AutoScale = true;
         void Start()
         {
             Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; diff = PlayerPrefs.GetInt("diff", 1); sfx = gameObject.AddComponent<Sfx>(); sfx.on = PlayerPrefs.GetInt("son", 1) == 1; cam = Camera.main; BuildFx(); BuildUi(); ShowMenu();
         }
         void BuildFx()
         {
-            fx = new GameObject("Particules").AddComponent<ParticleSystem>(); fx.Stop(); var m = fx.main; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = .8f; m.startLifetime = new ParticleSystem.MinMaxCurve(.4f, .9f); m.startSize = new ParticleSystem.MinMaxCurve(.03f, .10f); m.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 5); m.maxParticles = 600;
-            var e = fx.emission; e.enabled = false; var s = fx.shape; s.shapeType = ParticleSystemShapeType.Sphere; s.radius = .2f; fx.GetComponent<ParticleSystemRenderer>().sharedMaterial = World.Mat("Particule");
+            fx = new GameObject("Particules").AddComponent<ParticleSystem>(); fx.Stop(); var m = fx.main; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.gravityModifier = .8f; m.startLifetime = new ParticleSystem.MinMaxCurve(.4f, .9f); m.startSize = new ParticleSystem.MinMaxCurve(.06f, .20f); m.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 5); m.maxParticles = 600;
+            var e = fx.emission; e.enabled = false; var s = fx.shape; s.shapeType = ParticleSystemShapeType.Sphere; s.radius = .2f; var fade = fx.colorOverLifetime; fade.enabled = true; var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.8f, .4f), new GradientAlphaKey(0, 1) }); fade.color = gr; fx.GetComponent<ParticleSystemRenderer>().sharedMaterial = World.Mat("Particule");
         }
-        void Burst(Vector3 p, Color c, int n) { fx.transform.position = p; fx.Emit(new ParticleSystem.EmitParams { startColor = c, applyShapeToPosition = true, position = p }, n); }
+        void Burst(Vector3 p, Color c, int n)
+        {
+            // les éclats suivent en partie le vélo, sinon la caméra les dépasse avant qu'on les voie
+            var go = race ? race.world.track.Rot(race.me.d) * Vector3.forward * (race.me.v * .8f) : Vector3.zero; var vel = fx.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.x = go.x; vel.y = go.y; vel.z = go.z;
+            fx.transform.position = p; fx.Emit(new ParticleSystem.EmitParams { startColor = c, applyShapeToPosition = true, position = p }, n); }
 
         // ---------------------------------------------------------------- interface
         void BuildUi()
@@ -53,7 +59,7 @@ namespace RecreRider
             Ui.Btn(menu, sfx.on ? "Son : oui" : "Son : non", B, new Vector2(0, 52), new Vector2(150, 40), new Color(.05f, .07f, .18f, .7f), Color.white, 18, () => { sfx.on = !sfx.on; PlayerPrefs.SetInt("son", sfx.on ? 1 : 0); ShowMenu(); });
             menuWorld = new GameObject("Rue du menu").AddComponent<World>(); menuWorld.Build(LevelDef.All[0], 0, 5); parade = new Transform[6]; for (int i = 0; i < 6; i++) { var v = RiderView.Create(i == 5 ? "Toi" : Race.Kids[i].n, i == 5 ? Ui.Orange : Race.Kids[i].c, menuWorld.transform); parade[i] = v.transform; }
         }
-        void StartRace(int li)
+        internal void StartRace(int li)
         {
             Clear(); level = li; race = new GameObject("Course").AddComponent<Race>(); race.Flash = (s, c) => { flashT.text = s; flashT.color = c; flash = 1.6f; }; race.Sound = sfx.Play; race.Burst = Burst; race.Ended = End; race.Begin(li, diff); hud.gameObject.SetActive(true); flash = 0; scale = 1; camPos = race.world.track.At(0, -20, 3); camLook = race.world.track.At(0, 0, 1);
         }
@@ -71,13 +77,20 @@ namespace RecreRider
         // ---------------------------------------------------------------- boucle
         void Update()
         {
-            float rt = Mathf.Min(.05f, Time.unscaledDeltaTime); ApplySafe();
+            float rt = Mathf.Min(.05f, Time.unscaledDeltaTime); ApplySafe(); if (AutoScale) Adapt();
             if (race == null) { MenuFrame(rt); return; }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) Pause(!paused); if (paused) { sfx.Ride(0, false, false, false); return; }
             if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.J)) race.Kick(race.me, -1); if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.L)) race.Kick(race.me, 1); if (Input.GetKeyDown(KeyCode.Space)) race.Hop();
             float st = (right.Down || Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D) ? 1 : 0) - (left.Down || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A) ? 1 : 0); bool sp = sprint.Down || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.UpArrow);
             race.slow = Mathf.Max(0, race.slow - rt); scale = Mathf.Lerp(scale, race.slow > 0 ? .3f : 1, 1 - Mathf.Exp(-14 * rt)); race.Tick(rt * scale, st, sp); if (race == null) return;
             Follow(rt); Hud(rt); sfx.Ride(race.me.v, race.me.air, race.me.sprint, !race.over);
+        }
+        /// <summary>Si l'appareil peine, réduit la finesse de l'image 3D (jamais les textes) pour rester fluide.</summary>
+        void Adapt()
+        {
+            if (Time.unscaledDeltaTime > .5f) return; frame = Mathf.Lerp(frame, Time.unscaledDeltaTime, .05f); if ((settle -= Time.unscaledDeltaTime) > 0) return;
+            var a = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!a) return; // au départ, pas plus d'environ 1,3 million de pixels en 3D : inutile de calculer toute la finesse d'un écran Retina
+            if (!sized) { sized = true; a.renderScale = Mathf.Clamp(Mathf.Sqrt(1300000f / (Screen.width * Screen.height)), .5f, 1); settle = 2; return; } if (frame > 1 / 40f && a.renderScale > .51f) { a.renderScale = Mathf.Max(.5f, a.renderScale - .1f); settle = 1.5f; }
         }
         void Follow(float dt)
         {

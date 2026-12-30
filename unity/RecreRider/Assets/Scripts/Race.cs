@@ -23,11 +23,12 @@ namespace RecreRider
         public System.Action<string, Color> Flash; public System.Action<bool> Ended; public System.Action<string, float> Sound; public System.Action<Vector3, Color, int> Burst;
         public float shake, slow; int order; float endT = -1, hopCharge;
         public static readonly (string n, Color c)[] Kids = { ("Lina", new Color(.91f, .36f, .10f)), ("Tom", new Color(.18f, .55f, .68f)), ("Sami", new Color(.40f, .68f, .06f)), ("Jade", new Color(.55f, .18f, .64f)), ("Noe", new Color(.93f, .62f, .08f)) };
+        public static int Seed;     // 0 : parcours différent à chaque course
         float Mult => 1 + Mathf.Min(3, combo / 3 * .5f);
 
         public void Begin(int li, int di)
         {
-            level = LevelDef.All[li]; diff = Difficulty.All[di]; world = new GameObject("Monde").AddComponent<World>(); world.transform.SetParent(transform, false); world.Build(level, di, System.Environment.TickCount);
+            level = LevelDef.All[li]; diff = Difficulty.All[di]; world = new GameObject("Monde").AddComponent<World>(); world.transform.SetParent(transform, false); world.Build(level, di, Seed != 0 ? Seed : System.Environment.TickCount); if (Seed != 0) Random.InitState(Seed);
             for (int i = 0; i < Kids.Length; i++) riders.Add(new Rider { name = Kids[i].n, color = Kids[i].c, ai = true, x = -3.4f + i % 3 * 3.4f + i / 3 * 1.7f, d = -6 - i / 3 * 3.2f, basis = Random.Range(diff.min, diff.max), aggr = diff.aggr * Random.Range(.7f, 1.3f), kickCd = Random.Range(1f, 2f) });
             me = new Rider { name = "Toi", color = new Color(1, .30f, .08f), x = 0, d = -12.5f }; riders.Add(me);
             foreach (var r in riders) { r.tx = r.x; r.view = RiderView.Create(r.name, r.color, transform); }
@@ -57,7 +58,7 @@ namespace RecreRider
             foreach (var r in riders) Move(r, dt, go);
             if (go) { Contacts(); Obstacles(dt); Gates(dt); Pickups(); }
             if (comboT > 0 && (comboT -= dt) <= 0) combo = 0;
-            rank = 1 + riders.Count(r => r != me && (r.finish > 0 && (me.finish == 0 || r.finish < me.finish) || r.finish == 0 && me.finish == 0 && r.d > me.d));
+            rank = 1; foreach (var r in riders) if (r != me && (r.finish > 0 && (me.finish == 0 || r.finish < me.finish) || r.finish == 0 && me.finish == 0 && r.d > me.d)) rank++;
             world.Tick(me.d, me.x, time); if (endT > 0 && (endT -= dt) <= 0) Ended(won);
         }
         void Think(Rider r, float dt)
@@ -81,7 +82,8 @@ namespace RecreRider
         {
             r.kick = Mathf.Max(0, r.kick - dt); r.inv = Mathf.Max(0, r.inv - dt); r.wobble = Mathf.Max(0, r.wobble - dt); r.boost = Mathf.Max(0, r.boost - dt); if (!r.ai) r.kickCd -= dt;
             // aspiration : rouler juste derrière un autre recharge le sprint et fait gagner un peu de vitesse
-            r.draft = Mathf.MoveTowards(r.draft, go && riders.Any(o => o != r && o.crash <= 0 && o.d - r.d > 1.6f && o.d - r.d < 6 && Mathf.Abs(o.x - r.x) < .8f) ? 1 : 0, dt * 2);
+            bool drafting = false; Rider near = null; float nd = 4; foreach (var o in riders) { if (o == r) continue; float dd = o.d - r.d; if (o.crash <= 0 && dd > 1.6f && dd < 6 && Mathf.Abs(o.x - r.x) < .8f) drafting = true; if (Mathf.Abs(dd) < nd) { nd = Mathf.Abs(dd); near = o; } }
+            r.draft = Mathf.MoveTowards(r.draft, go && drafting ? 1 : 0, dt * 2);
             float gap = r.d - me.d, target = !go ? 0 : r.finish > 0 ? 4 : r.ai ? r.basis * (gap > 40 ? .9f : gap < -40 ? 1.13f : 1) : r.sprint ? 17.5f : 12.6f; target = target * (1 - world.track.Slope(r.d) * 1.6f) + r.draft * (r.ai ? .4f : 1.3f) + (r.boost > 0 ? 5 * Mathf.Min(1, r.boost) : 0); if (r.wobble > 0) target *= .72f;
             if (r.crash > 0) { r.crash -= dt; r.v = Mathf.Max(0, r.v - 14 * dt); r.steerV = 0; }
             else { r.v += Mathf.Clamp(target - r.v, -9 * dt, (r.boost > 0 ? 9 : 4.5f) * dt); float st = r.steer + (r.wobble > 0 ? Mathf.Sin(time * 16 + r.d) * 1.1f : 0); r.steerV = Mathf.Lerp(r.steerV, st, 1 - Mathf.Exp(-(r.ai ? 6 : 9) * dt)); r.x += r.steerV * 5.8f * Mathf.Clamp01(r.v / 6) * dt; }
@@ -89,7 +91,7 @@ namespace RecreRider
             if (r.air) { r.vy -= 17 * dt; r.y += r.vy * dt; if (r == me) hopCharge += dt; if (r.y <= 0) { r.y = 0; r.air = false; if (r == me) { Sound("land", .8f); shake = .14f; if (hopCharge > .85f) Score(Mathf.RoundToInt(hopCharge * 200), 1, $"Saut de {hopCharge:0.0} s !"); hopCharge = 0; } } }
             if (r.finish == 0 && r.d >= world.track.Length) { r.finish = ++order; if (r == me && !over) { over = won = true; endT = 2.2f; Sound("win", 1); Burst(world.track.At(me.x, me.d, 2), new Color(1, .8f, .25f), 60); } }
             var t = r.view.transform; t.position = world.track.At(r.x, r.d, r.y); var fwd = world.track.Rot(r.d) * Quaternion.Euler(0, r.steerV * 9, 0); t.rotation = fwd;
-            var near = riders.Where(o => o != r && Mathf.Abs(o.d - r.d) < 4).OrderBy(o => Mathf.Abs(o.d - r.d)).FirstOrDefault(); float look = r.steerV * 14 + (near != null ? Mathf.Clamp((near.x - r.x) * 11, -45, 45) * (Mathf.Sin(time * .9f + r.basis) > .2f ? 1 : 0) : 0);
+            float look = r.steerV * 14 + (near != null ? Mathf.Clamp((near.x - r.x) * 11, -45, 45) * (Mathf.Sin(time * .9f + r.basis) > .2f ? 1 : 0) : 0);
             r.view.Tick(dt, r.v, r.steerV, r.kick > 0 ? r.kickDir * Mathf.Sin((1 - r.kick / .34f) * Mathf.PI) : 0, r == me ? r.sprint : r.v > 14, r.air, r.crash, r.fallDir, look);
         }
         void Contacts()

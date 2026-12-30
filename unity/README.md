@@ -8,9 +8,10 @@ Projet Unity 6 (6000.3.28f1, URP) dans `RecreRider/`. La version web en ligne n'
 
 ## État
 
-Vérifié : les scripts du jeu compilent avec le compilateur et les bibliothèques d'Unity 6000.3.28f1 ; 120 000 questions et 3 000 comptes justes générés sans erreur.
-Le script d'éditeur compile contre des bouchons des classes URP, dont les signatures ont été relues dans les sources du paquet.
-Pas encore vérifié, faute de licence : import des modèles, exécution, rendu et fluidité sur iPhone.
+Compile et tourne dans Unity 6000.3.28f1 et dans Chrome sur un iMac 2017 (Radeon Pro 560), taille Retina 1920×1200 : 37, 40 et 30 images par seconde sur les parcours 1, 2 et 3. La finesse de l'image 3D s'adapte à l'appareil.
+Pas encore vérifié : iPhone, Safari, sons à l'oreille.
+
+`RecreRider.EditorTools.Builder.WebBanc` fabrique le même jeu avec un banc de mesure (`Assets/Scripts/Banc.cs`), par exemple `?mode=fige&d=250&niveau=1&auto=1`.
 
 ## Provenance
 

@@ -51,18 +51,23 @@ namespace RecreRider
         public Quaternion Rot(float d) => Quaternion.LookRotation(At(0, d + 1) - At(0, d - 1), Vector3.up);
 
         /// <summary>Bande de sol entre deux décalages latéraux. UV en mètres, comme dans Blender.</summary>
-        public GameObject Strip(string name, Transform parent, Material mat, float x0, float y0, float x1, float y1, float from, float to, bool collide = false)
+        public GameObject Strip(string name, Transform parent, Material mat, float x0, float y0, float x1, float y1, float from, float to, float period = 0, float dash = 0)
         {
             var root = new GameObject(name); root.transform.SetParent(parent, false);
             const float chunk = 100;     // découpé pour que la caméra n'affiche que l'utile
             for (float c = from; c < to; c += chunk)
             {
                 var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>(); float end = Mathf.Min(to, c + chunk);
-                int n = Mathf.Max(1, Mathf.CeilToInt((end - c) / Step));
+                int n = period > 0 ? -1 : Mathf.Max(1, Mathf.CeilToInt((end - c) / Step));
+                // pointillés : tous les traits du tronçon dans un seul maillage
+                for (float s = c; period > 0 && s < end; s += period) for (int i = 0; i < 3; i++)
+                {
+                    float d = s + dash * i / 2; int k = v.Count; v.Add(At(x0, d, y0)); v.Add(At(x1, d, y1)); uv.Add(new Vector2(x0 + y0, d)); uv.Add(new Vector2(x1 + y1, d)); if (i > 0) tri.AddRange(new[] { k - 2, k, k - 1, k - 1, k, k + 1 });
+                }
                 for (int i = 0; i <= n; i++)
                 {
                     float d = Mathf.Lerp(c, end, i / (float)n); v.Add(At(x0, d, y0)); v.Add(At(x1, d, y1)); uv.Add(new Vector2(x0 + y0, d)); uv.Add(new Vector2(x1 + y1, d));
-                    if (i > 0) { int k = i * 2; tri.AddRange(new[] { k - 2, k, k - 1, k - 1, k, k + 1 }); }
+                    if (i > 0 && period <= 0) { int k = i * 2; tri.AddRange(new[] { k - 2, k, k - 1, k - 1, k, k + 1 }); }
                 }
                 var m = new Mesh { name = name }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds();
                 var g = new GameObject(name); g.transform.SetParent(root.transform, false); g.AddComponent<MeshFilter>().sharedMesh = m; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
