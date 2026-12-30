@@ -14,8 +14,9 @@ namespace RecreRider.EditorTools
     {
         void OnPreprocessTexture()
         {
-            if (!assetPath.Contains("Art/Textures")) return; var i = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath);
-            i.textureType = n.EndsWith("_n") ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = n.EndsWith("_c"); i.maxTextureSize = 1024; i.anisoLevel = n.StartsWith("asphalte") || n.StartsWith("dalles") ? 3 : 1; i.mipmapEnabled = true; if (n == "eclat_c") { i.alphaIsTransparency = true; i.wrapMode = TextureWrapMode.Clamp; } if (n == "feuilles_c") { i.alphaIsTransparency = true; i.mipMapsPreserveCoverage = true; i.alphaTestReferenceValue = .4f; }
+            var i = (TextureImporter)assetImporter; string n = Path.GetFileNameWithoutExtension(assetPath); if (assetPath.Contains("Textures/FilmGrain") || assetPath.Contains("Textures/SMAA")) { i.maxTextureSize = 32; return; } // jamais affichées, mais Unity les embarque
+            if (!assetPath.Contains("Art/Textures")) return; bool kid = n.StartsWith("peau") || n.StartsWith("tissu") || n.StartsWith("denim") || n.StartsWith("oeil"), fine = kid || n.EndsWith("_c") || n == "asphalte_n";
+            i.textureType = n.EndsWith("_n") ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = n.EndsWith("_c"); i.maxTextureSize = fine ? 1024 : 512; i.textureCompression = kid ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedLQ; i.anisoLevel = n.StartsWith("asphalte") || n.StartsWith("dalles") ? 3 : 1; i.mipmapEnabled = true; if (n == "eclat_c") { i.alphaIsTransparency = true; i.wrapMode = TextureWrapMode.Clamp; } if (n == "feuilles_c") { i.alphaIsTransparency = true; i.mipMapsPreserveCoverage = true; i.alphaTestReferenceValue = .4f; }
         }
         void OnPreprocessModel()
         {
@@ -23,7 +24,7 @@ namespace RecreRider.EditorTools
             i.animationType = assetPath.Contains("Enfant_") ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None; i.optimizeGameObjects = false; bool tree = Tree(assetPath); i.generateMeshLods = !tree; /* la simplification automatique arrache les feuilles */ if (tree) i.isReadable = true; i.maximumMeshLod = -1; i.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
         }
         static bool Tree(string p) => p.Contains("Platane") || p.Contains("Tilleul");
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
         /// <summary>Range les feuilles de l'extérieur vers l'intérieur : celles de devant cachent les autres, qui ne coûtent alors presque rien.</summary>
         void OnPostprocessModel(GameObject g)
         {
@@ -105,7 +106,7 @@ namespace RecreRider.EditorTools
             foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Art/Enfants" }))
             {
                 string p = AssetDatabase.GUIDToAssetPath(g), n = Path.GetFileNameWithoutExtension(p), mp = "Assets/Art/Enfants/" + n + "_leger.asset"; var o = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(p)); o.name = n;
-                var k = o.GetComponentInChildren<SkinnedMeshRenderer>(); var full = k.sharedMesh; var light = Lighten(full, 18000); var old = AssetDatabase.LoadAssetAtPath<Mesh>(mp);
+                var k = o.GetComponentInChildren<SkinnedMeshRenderer>(); var full = k.sharedMesh; var light = Lighten(full, 18000); MeshUtility.SetMeshCompression(light, ModelImporterMeshCompression.Low); var old = AssetDatabase.LoadAssetAtPath<Mesh>(mp);
                 if (old) { EditorUtility.CopySerialized(light, old); light = old; } else AssetDatabase.CreateAsset(light, mp);
                 k.sharedMesh = light; PrefabUtility.SaveAsPrefabAsset(o, "Assets/Resources/Models/" + n + ".prefab"); Debug.Log($"Allégé {n} : {full.vertexCount} -> {light.vertexCount} points"); Object.DestroyImmediate(o);
             }
@@ -134,13 +135,22 @@ namespace RecreRider.EditorTools
             Setup.Run(); PlayerSettings.companyName = "gracha0"; PlayerSettings.productName = "Récré Rider"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var ih = ps.FindProperty("activeInputHandler"); if (ih != null) { ih.intValue = 0; ps.ApplyModifiedPropertiesWithoutUndo(); }
         }
-        static void Go(BuildTarget t, string path, params string[] defines) { var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { extraScriptingDefines = defines, scenes = new[] { "Assets/Scenes/Jeu.unity" }, target = t, locationPathName = path }); if (r.summary.result != BuildResult.Succeeded) throw new System.Exception("Échec de la fabrication : " + r.summary.totalErrors + " erreurs"); }
+        static void Go(BuildTarget t, string path, string[] defines, int images = 0) { var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { subtarget = images, extraScriptingDefines = defines, scenes = new[] { "Assets/Scenes/Jeu.unity" }, target = t, locationPathName = path }); if (r.summary.result != BuildResult.Succeeded) throw new System.Exception("Échec de la fabrication : " + r.summary.totalErrors + " erreurs"); }
         /// <summary>Même jeu avec le banc de mesure (Banc.cs), dans un dossier à part.</summary>
         public static void WebBanc() => Web("build/WebGLBanc", "RECRE_BANC");
         [MenuItem("Récré Rider/Fabriquer la version web")]
         public static void Web() => Web("build/WebGL");
-        static void Web(string path, params string[] defines) { Common(); PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip; PlayerSettings.WebGL.decompressionFallback = true; PlayerSettings.WebGL.initialMemorySize = 64; Go(BuildTarget.WebGL, path, defines); }
+        static void Web(string path, params string[] defines)
+        {
+            Common(); PlayerSettings.WebGL.template = "PROJECT:Recre"; PlayerSettings.SplashScreen.show = PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.WebGL.nameFilesAsHashes = false;
+            // code le plus court possible (réglage du module Web, absent si le module n'est pas installé)
+            var o = System.Type.GetType("UnityEditor.WebGL.UserBuildSettings, UnityEditor.WebGL.Extensions")?.GetProperty("codeOptimization"); o?.SetValue(null, System.Enum.Parse(o.PropertyType, System.Environment.GetEnvironmentVariable("RECRE_CODE") ?? "DiskSizeLTO")); Debug.Log("Code web : " + o?.GetValue(null));
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip; PlayerSettings.WebGL.decompressionFallback = true; PlayerSettings.WebGL.initialMemorySize = 64; 
+            // deux jeux d'images : ASTC pour les téléphones, DXT pour les ordinateurs ; la page choisit et n'en télécharge qu'un
+            string name = Path.GetFileName(path), astc = "build/astc/" + name; EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.ASTC; Go(BuildTarget.WebGL, astc, defines, (int)WebGLTextureSubtarget.ASTC); EditorUserBuildSettings.webGLBuildSubtarget = WebGLTextureSubtarget.DXT; Go(BuildTarget.WebGL, path, defines, (int)WebGLTextureSubtarget.DXT);
+            byte[] A(string d, string e) => File.ReadAllBytes($"{d}/Build/{name}.{e}.unityweb"); if (!A(astc, "wasm").SequenceEqual(A(path, "wasm"))) Debug.LogWarning("RECRE : le code diffère entre les deux fabrications"); File.Copy($"{astc}/Build/{name}.data.unityweb", $"{path}/Build/{name}-astc.data.unityweb", true);
+        }
         [MenuItem("Récré Rider/Fabriquer le projet Xcode (iPhone)")]
-        public static void IPhone() { Common(); PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.gracha0.recrerider"); PlayerSettings.iOS.targetOSVersionString = "15.0"; Go(BuildTarget.iOS, "build/iOS"); }
+        public static void IPhone() { Common(); PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.gracha0.recrerider"); PlayerSettings.iOS.targetOSVersionString = "15.0"; Go(BuildTarget.iOS, "build/iOS", null); }
     }
 }

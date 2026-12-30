@@ -9,6 +9,7 @@ Projet Unity 6 (6000.3.28f1, URP) dans `RecreRider/`. La version web en ligne n'
 ## État
 
 Compile et tourne dans Unity 6000.3.28f1 et dans Chrome sur un iMac 2017 (Radeon Pro 560), taille Retina 1920×1200 : 37, 40 et 30 images par seconde sur les parcours 1, 2 et 3. La finesse de l'image 3D s'adapte à l'appareil.
+Version téléphone (`Assets/WebGLTemplates/Recre`) : plein écran, zones sûres, disposition paysage, icône d'écran d'accueil. `Builder.Web` fabrique deux jeux d'images, ASTC pour les téléphones (22 Mo en tout) et DXT pour les ordinateurs (28 Mo) ; la page n'en télécharge qu'un. Testée seulement en taille d'iPhone simulée.
 Pas encore vérifié : iPhone, Safari, sons à l'oreille.
 
 `RecreRider.EditorTools.Builder.WebBanc` fabrique le même jeu avec un banc de mesure (`Assets/Scripts/Banc.cs`), par exemple `?mode=fige&d=250&niveau=1&auto=1`.

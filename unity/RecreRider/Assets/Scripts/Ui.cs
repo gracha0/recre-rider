@@ -6,11 +6,13 @@ using UnityEngine.UI;
 namespace RecreRider
 {
     /// <summary>Bouton tactile maintenu, multipoint.</summary>
-    public class Hold : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    public class Hold : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
     {
-        public bool Down; public Action Pressed; int id = -99;
+        public bool Down, Slide; public Action Pressed; int id = -99;
         public void OnPointerDown(PointerEventData e) { Down = true; id = e.pointerId; Pressed?.Invoke(); transform.localScale = Vector3.one * .92f; }
         public void OnPointerUp(PointerEventData e) { if (e.pointerId == id) Off(); }
+        /// <summary>Le pouce peut glisser d'une flèche à l'autre sans se lever.</summary>
+        public void OnPointerEnter(PointerEventData e) { if (Slide && !Down && Input.touchCount > 0) { Down = true; id = e.pointerId; transform.localScale = Vector3.one * .92f; } }
         public void OnPointerExit(PointerEventData e) { if (e.pointerId == id) Off(); }
         void OnDisable() => Off();
         void Off() { Down = false; id = -99; transform.localScale = Vector3.one; }

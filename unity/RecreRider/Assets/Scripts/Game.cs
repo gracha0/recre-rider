@@ -10,7 +10,7 @@ namespace RecreRider
     public class Game : MonoBehaviour
     {
         internal Race race; Sfx sfx; Camera cam; ParticleSystem fx; RectTransform safe, menu, hud, result, pausePane, quizBox; Text quizQ, rankT, scoreT, comboT, speedT, countT, flashT, heartsT, memoTimer; readonly Text[] ans = new Text[3]; Image energy; RectTransform[] dots;
-        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; float menuT, frame = 1 / 60f, settle = .3f; bool sized; public static bool AutoScale = true;
+        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; readonly float[] edge = new float[5]; Vector4 seen; CanvasScaler scaler; System.Action showResult; bool low; float menuT, frame = 1 / 60f, settle = .3f; bool sized; public static bool AutoScale = true;
         void Start()
         {
             Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; diff = PlayerPrefs.GetInt("diff", 1); sfx = gameObject.AddComponent<Sfx>(); sfx.on = PlayerPrefs.GetInt("son", 1) == 1; cam = Camera.main; BuildFx(); BuildUi(); ShowMenu();
@@ -29,8 +29,8 @@ namespace RecreRider
         // ---------------------------------------------------------------- interface
         void BuildUi()
         {
-            var cv = new GameObject("Interface", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); cv.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; var sc = cv.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(430, 860); sc.matchWidthOrHeight = Screen.width > Screen.height ? 1 : 0;
-            if (!FindFirstObjectByType<EventSystem>()) new GameObject("Evenements", typeof(EventSystem), typeof(StandaloneInputModule)); safe = Ui.Full("Zone sûre", cv.transform); ApplySafe();
+            var cv = new GameObject("Interface", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); cv.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; var sc = cv.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize; scaler = sc;
+            if (!FindFirstObjectByType<EventSystem>()) new GameObject("Evenements", typeof(EventSystem), typeof(StandaloneInputModule)); safe = Ui.Full("Zone sûre", cv.transform);
             Vector2 T = new Vector2(.5f, 1), TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * .5f;
             hud = Ui.Full("Course", safe); var bar = Ui.Rect("Progression", hud, T, T, new Vector2(-22, -10), new Vector2(330, 8)); Ui.Box(bar, new Color(0, 0, 0, .45f)); dots = new RectTransform[6];
             for (int i = 0; i < 6; i++) { dots[i] = Ui.Rect("p" + i, bar, new Vector2(0, .5f), C, Vector2.zero, Vector2.one * (i == 5 ? 16 : 10)); Ui.Box(dots[i], i == 5 ? Ui.Gold : Race.Kids[i].c, true); }
@@ -40,38 +40,61 @@ namespace RecreRider
             for (int i = 0; i < 3; i++) { var b = Ui.Rect("r" + i, quizBox, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2((i - 1) * 126, 9), new Vector2(120, 44)); Ui.Box(b, Ui.Ink); ans[i] = Ui.Txt(Ui.Full("t", b), "", 25, Color.white); }
             flashT = Ui.Txt(Ui.Rect("Message", hud, C, C, new Vector2(0, 60), new Vector2(400, 90)), "", 36, Color.white, TextAnchor.MiddleCenter, true); countT = Ui.Txt(Ui.Rect("Décompte", hud, C, C, new Vector2(0, 110), new Vector2(400, 160)), "", 110, Color.white, TextAnchor.MiddleCenter, true); speedT = Ui.Txt(Ui.Rect("Vitesse", hud, BL, BL, new Vector2(18, 188), new Vector2(140, 40)), "", 28, Color.white, TextAnchor.LowerLeft, true);
             var dark = new Color(.05f, .07f, .18f, .62f); left = Ui.Pad(hud, "<", BL, new Vector2(52, 62), 82, dark, Color.white, 44); right = Ui.Pad(hud, ">", BL, new Vector2(142, 62), 82, dark, Color.white, 44); kickL = Ui.Pad(hud, "Pied\n<", BR, new Vector2(-132, 58), 74, Ui.Paper, Ui.Ink, 20); kickR = Ui.Pad(hud, "Pied\n>", BR, new Vector2(-50, 58), 74, Ui.Paper, Ui.Ink, 20); sprint = Ui.Pad(hud, "Sprint", BR, new Vector2(-50, 146), 82, Ui.Gold, Ui.Ink, 22); hop = Ui.Pad(hud, "Saut", BR, new Vector2(-138, 138), 70, Ui.Orange, Color.white, 22);
-            kickL.Pressed = () => race?.Kick(race.me, -1); kickR.Pressed = () => race?.Kick(race.me, 1); hop.Pressed = () => race?.Hop();
+            left.Slide = right.Slide = true; kickL.Pressed = () => race?.Kick(race.me, -1); kickR.Pressed = () => race?.Kick(race.me, 1); hop.Pressed = () => race?.Hop();
             var eb = Ui.Rect("Énergie", hud, BR, BR, new Vector2(-12, 198), new Vector2(76, 10)); Ui.Box(eb, new Color(0, 0, 0, .5f)); var ei = Ui.Rect("e", eb, new Vector2(0, .5f), new Vector2(0, .5f), Vector2.zero, new Vector2(76, 10)); energy = Ui.Box(ei, Ui.Gold);
             Ui.Btn(hud, "II", TR, new Vector2(-32, -30), new Vector2(44, 44), dark, Color.white, 20, () => Pause(true));
-            pausePane = Pane("Pause"); Ui.Btn(pausePane, "Reprendre", C, new Vector2(0, 0), new Vector2(240, 58), Ui.Gold, Ui.Ink, 28, () => Pause(false)); Ui.Btn(pausePane, "Menu", C, new Vector2(0, -74), new Vector2(240, 58), Ui.Paper, Ui.Ink, 28, () => { Pause(false); ShowMenu(); }); pausePane.gameObject.SetActive(false);
+            ApplySafe(); }
+        void PauseUi()
+        {
+            Vector2 C = Vector2.one * .5f; if (pausePane) Destroy(pausePane.gameObject); pausePane = Pane("Pause"); Ui.Btn(pausePane, "Reprendre", C, new Vector2(0, 0), new Vector2(240, 58), Ui.Gold, Ui.Ink, 28, () => Pause(false)); Ui.Btn(pausePane, "Menu", C, new Vector2(0, -74), new Vector2(240, 58), Ui.Paper, Ui.Ink, 28, () => { Pause(false); ShowMenu(); }); pausePane.gameObject.SetActive(paused);
         }
-        RectTransform Pane(string title) { var r = Ui.Full(title, safe); Ui.Box(r, new Color(.04f, .05f, .13f, .72f)); Ui.Txt(Ui.Rect("titre", r, Vector2.one * .5f, Vector2.one * .5f, new Vector2(0, 230), new Vector2(400, 90)), title, 64, Color.white, TextAnchor.MiddleCenter, true); return r; }
-        void ApplySafe() { var a = Screen.safeArea; safe.anchorMin = new Vector2(a.xMin / Screen.width, a.yMin / Screen.height); safe.anchorMax = new Vector2(a.xMax / Screen.width, a.yMax / Screen.height); }
+        RectTransform Pane(string title) { var r = Ui.Full(title, safe); var bg = Ui.Full("fond", r); bg.offsetMin = Vector2.one * -400; bg.offsetMax = Vector2.one * 400; Ui.Box(bg, new Color(.04f, .05f, .13f, .72f)); Ui.Txt(Ui.Rect("titre", r, Vector2.one * .5f, Vector2.one * .5f, new Vector2(0, low ? 146 : 230), new Vector2(400, 90)), title, 64, Color.white, TextAnchor.MiddleCenter, true); return r; }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void RecreEcran(float[] v);
+#else
+        static void RecreEcran(float[] v) { var a = Screen.safeArea; v[0] = Screen.height - a.yMax; v[1] = Screen.width - a.xMax; v[2] = a.yMin; v[3] = a.xMin; v[4] = Screen.dpi > 0 ? Screen.dpi / 160 : 1; }
+#endif
+        /// <summary>Garde boutons et textes hors de l'encoche et de la barre du bas, et choisit la disposition : debout, large, ou « low » (téléphone couché).</summary>
+        void ApplySafe()
+        {
+            RecreEcran(edge); float W = Screen.width, H = Screen.height, w = W - edge[1] - edge[3], h = H - edge[0] - edge[2]; if (w < 50 || h < 50) return; var now = new Vector4(W, H, edge[0] + edge[1] * 7, edge[2] + edge[3] * 7); if (now == seen) return; bool first = seen == Vector4.zero; seen = now;
+            safe.anchorMin = new Vector2(edge[3] / W, edge[2] / H); safe.anchorMax = new Vector2(1 - edge[1] / W, 1 - edge[0] / H); bool wide = w > h, l = wide && h / Mathf.Max(.5f, edge[4]) < 560; scaler.scaleFactor = l ? Mathf.Min(h / 430, w / 740) : wide ? h / 860 : Mathf.Min(w / 430, h / 700);
+            if (!first && l == low) return; low = l; flashT.rectTransform.anchoredPosition = new Vector2(0, low ? 12 : 60); quizBox.anchoredPosition = new Vector2(0, low ? -26 : -124); countT.rectTransform.anchoredPosition = new Vector2(0, low ? 0 : 110); PauseUi(); if (menu) MenuUi(); if (result) showResult();
+        }
 
         void Clear() { if (race) Destroy(race.gameObject); race = null; if (menuWorld) Destroy(menuWorld.gameObject); menuWorld = null; parade = new Transform[0]; if (menu) Destroy(menu.gameObject); if (result) Destroy(result.gameObject); }
         void ShowMenu()
         {
-            Clear(); hud.gameObject.SetActive(false); Vector2 T = new Vector2(.5f, 1), B = new Vector2(.5f, 0); menu = Ui.Full("Menu", safe);
-            Ui.Txt(Ui.Rect("l1", menu, T, T, new Vector2(-34, -46), new Vector2(400, 92)), "Récré", 96, Color.white, TextAnchor.MiddleCenter, true); Ui.Txt(Ui.Rect("l2", menu, T, T, new Vector2(34, -122), new Vector2(400, 92)), "Rider", 96, Ui.Gold, TextAnchor.MiddleCenter, true);
-            for (int i = 0; i < 3; i++) { int k = i; Ui.Btn(menu, Difficulty.All[i].name, B, new Vector2((i - 1) * 134, 318), new Vector2(128, 44), i == diff ? Ui.Gold : new Color(.05f, .07f, .18f, .7f), i == diff ? Ui.Ink : Color.white, 19, () => { diff = k; PlayerPrefs.SetInt("diff", k); ShowMenu(); }); }
-            int open = PlayerPrefs.GetInt("ouvert", 1);
-            for (int i = 0; i < LevelDef.All.Length; i++) { int k = i; var l = LevelDef.All[i]; bool ok = i < open; int st = PlayerPrefs.GetInt("etoiles" + i); var b = Ui.Btn(menu, $"{i + 1}. {l.name}" + (st > 0 ? "  " + new string('*', st) : ""), B, new Vector2(0, 252 - i * 66), new Vector2(396, 58), ok ? Ui.Paper : new Color(.5f, .5f, .55f, .6f), Ui.Ink, 27, () => StartRace(k)); b.interactable = ok; }
-            Ui.Btn(menu, sfx.on ? "Son : oui" : "Son : non", B, new Vector2(0, 52), new Vector2(150, 40), new Color(.05f, .07f, .18f, .7f), Color.white, 18, () => { sfx.on = !sfx.on; PlayerPrefs.SetInt("son", sfx.on ? 1 : 0); ShowMenu(); });
+            Clear(); hud.gameObject.SetActive(false); MenuUi();
             menuWorld = new GameObject("Rue du menu").AddComponent<World>(); menuWorld.Build(LevelDef.All[0], 0, 5); parade = new Transform[6]; for (int i = 0; i < 6; i++) { var v = RiderView.Create(i == 5 ? "Toi" : Race.Kids[i].n, i == 5 ? Ui.Orange : Race.Kids[i].c, menuWorld.transform); parade[i] = v.transform; }
+        }
+        /// <summary>Titre en haut et boutons en bas ; sur un téléphone couché, titre à gauche et boutons à droite.</summary>
+        void MenuUi()
+        {
+            if (menu) Destroy(menu.gameObject); menu = Ui.Full("Menu", safe); Vector2 T = low ? new Vector2(0, .5f) : new Vector2(.5f, 1), P = low ? Vector2.one * .5f : T, B = low ? new Vector2(1, 0) : new Vector2(.5f, 0); float dx = low ? -216 : 0, dy = low ? 26 : 0;
+            Ui.Txt(Ui.Rect("l1", menu, T, P, low ? new Vector2(160, 44) : new Vector2(-34, -46), new Vector2(400, 92)), "Récré", 96, Color.white, TextAnchor.MiddleCenter, true); Ui.Txt(Ui.Rect("l2", menu, T, P, low ? new Vector2(228, -32) : new Vector2(34, -122), new Vector2(400, 92)), "Rider", 96, Ui.Gold, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < 3; i++) { int k = i; Ui.Btn(menu, Difficulty.All[i].name, B, new Vector2(dx + (i - 1) * 134, 318 + dy), new Vector2(128, 48), i == diff ? Ui.Gold : new Color(.05f, .07f, .18f, .7f), i == diff ? Ui.Ink : Color.white, 19, () => { diff = k; PlayerPrefs.SetInt("diff", k); MenuUi(); }); }
+            int open = PlayerPrefs.GetInt("ouvert", 1);
+            for (int i = 0; i < LevelDef.All.Length; i++) { int k = i; var l = LevelDef.All[i]; bool ok = i < open; int st = PlayerPrefs.GetInt("etoiles" + i); var b = Ui.Btn(menu, $"{i + 1}. {l.name}" + (st > 0 ? "  " + new string('*', st) : ""), B, new Vector2(dx, 252 + dy - i * 66), new Vector2(396, 58), ok ? Ui.Paper : new Color(.5f, .5f, .55f, .6f), Ui.Ink, 27, () => StartRace(k)); b.interactable = ok; }
+            Ui.Btn(menu, sfx.on ? "Son : oui" : "Son : non", B, new Vector2(dx, 52 + dy * .5f), new Vector2(150, 48), new Color(.05f, .07f, .18f, .7f), Color.white, 18, () => { sfx.on = !sfx.on; PlayerPrefs.SetInt("son", sfx.on ? 1 : 0); MenuUi(); });
         }
         internal void StartRace(int li)
         {
             Clear(); level = li; race = new GameObject("Course").AddComponent<Race>(); race.Flash = (s, c) => { flashT.text = s; flashT.color = c; flash = 1.6f; }; race.Sound = sfx.Play; race.Burst = Burst; race.Ended = End; race.Begin(li, diff); hud.gameObject.SetActive(true); flash = 0; scale = 1; camPos = race.world.track.At(0, -20, 3); camLook = race.world.track.At(0, 0, 1);
         }
-        void Pause(bool on) { if (race == null || on && race.over) return; paused = on; pausePane.gameObject.SetActive(on); pausePane.SetAsLastSibling(); }
+        void Pause(bool on) { if (race == null || on && race.over) return; paused = on; if (on) quizBox.gameObject.SetActive(false); pausePane.gameObject.SetActive(on); pausePane.SetAsLastSibling(); }
         void OnApplicationPause(bool p) { if (p) Pause(true); }
+        void OnApplicationFocus(bool f) { if (!f) Pause(true); } // appel, changement d'onglet : la course attend
         void End(bool ok)
         {
             hud.gameObject.SetActive(false); int place = ok ? race.me.finish : 0, stars = !ok ? 0 : Mathf.Max(0, 4 - place), total = Mathf.RoundToInt((race.score + (ok ? new[] { 0, 1000, 700, 450, 250, 120, 50 }[place] + race.me.hearts * 100 : 0)) * new[] { 1, 1.25f, 1.6f }[diff]);
             if (stars > PlayerPrefs.GetInt("etoiles" + level)) PlayerPrefs.SetInt("etoiles" + level, stars); if (stars > 0 && PlayerPrefs.GetInt("ouvert", 1) < level + 2) PlayerPrefs.SetInt("ouvert", Mathf.Min(3, level + 2)); bool record = total > PlayerPrefs.GetInt("record" + level); if (record) PlayerPrefs.SetInt("record" + level, total); PlayerPrefs.Save();
-            result = Pane(!ok ? "Abandon" : place == 1 ? "Premier !" : place + "e"); Vector2 C = Vector2.one * .5f; var card = Ui.Rect("Bilan", result, C, C, new Vector2(0, 60), new Vector2(380, 230)); Ui.Box(card, Ui.Paper);
-            Ui.Txt(Ui.Full("t", card), $"Score : {total}{(record ? "  (record !)" : "")}\nÉnigmes réussies : {race.good} sur {race.world.gates.Count}\nRivaux renversés : {race.kicks}\nMeilleur combo : {race.bestCombo}\nChutes : {race.falls}", 27, Ui.Ink);
-            Ui.Btn(result, "Rejouer", C, new Vector2(-98, -110), new Vector2(184, 58), Ui.Gold, Ui.Ink, 28, () => StartRace(level)); Ui.Btn(result, "Menu", C, new Vector2(98, -110), new Vector2(184, 58), Ui.Paper, Ui.Ink, 28, ShowMenu); if (stars > 0 && level < 2) Ui.Btn(result, "Parcours suivant", C, new Vector2(0, -182), new Vector2(380, 58), Ui.Orange, Color.white, 28, () => StartRace(level + 1));
+            string title = !ok ? "Abandon" : place == 1 ? "Premier !" : place + "e", text = $"Score : {total}{(record ? "  (record !)" : "")}\nÉnigmes réussies : {race.good} sur {race.world.gates.Count}\nRivaux renversés : {race.kicks}\nMeilleur combo : {race.bestCombo}\nChutes : {race.falls}"; showResult = () => ResultUi(title, text, stars > 0 && level < 2); showResult();
+        }
+        void ResultUi(string title, string text, bool next)
+        {
+            if (result) Destroy(result.gameObject); result = Pane(title); Vector2 C = Vector2.one * .5f; var card = Ui.Rect("Bilan", result, C, C, low ? new Vector2(-170, -34) : new Vector2(0, 60), low ? new Vector2(340, 230) : new Vector2(380, 230)); Ui.Box(card, Ui.Paper); Ui.Txt(Ui.Full("t", card), text, 27, Ui.Ink);
+            Ui.Btn(result, "Rejouer", C, low ? new Vector2(170, 46) : new Vector2(-98, -110), new Vector2(low ? 300 : 184, 58), Ui.Gold, Ui.Ink, 28, () => StartRace(level)); Ui.Btn(result, "Menu", C, low ? new Vector2(170, -30) : new Vector2(98, -110), new Vector2(low ? 300 : 184, 58), Ui.Paper, Ui.Ink, 28, ShowMenu); if (next) Ui.Btn(result, "Parcours suivant", C, low ? new Vector2(170, -106) : new Vector2(0, -182), new Vector2(low ? 300 : 380, 58), Ui.Orange, Color.white, 28, () => StartRace(level + 1));
         }
 
         // ---------------------------------------------------------------- boucle
