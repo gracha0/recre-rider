@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Récré Rider</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Récré Rider">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12172f">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html, body { margin: 0; height: 100%; background: #12172f; overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body #jeu { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+body #zones { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body #attente { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(#24407a, #12172f); color: #fff; font: 800 18px "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif; text-align: center; transition: opacity .4s; }
+body #attente h1 { margin: 0 0 28px; font-size: 64px; line-height: .92; } #attente h1 span { color: #ffd140; display: block; padding-left: 40px; }
+body #barre { width: 220px; height: 10px; border-radius: 5px; background: #0006; overflow: hidden; } #plein { width: 0; height: 100%; background: #ffd140; }
+body #mot { margin: 14px 24px; min-height: 24px; }
+</style>
+</head>
+<body>
+<canvas id="jeu" tabindex="-1"></canvas>
+<div id="zones"></div>
+<div id="attente"><h1>Récré<span>Rider</span></h1><div id="barre"><div id="plein"></div></div><div id="mot">Chargement…</div></div>
+<script>
+// Son : l'iPhone ne l'autorise qu'après un toucher, et le coupe quand on quitte la page.
+(() => {
+  const Base = window.AudioContext || window.webkitAudioContext; if (!Base) return; const sons = window.recreSons = [];
+  const Suivi = function (...a) { const c = new Base(...a); sons.push(c); return c; }; Suivi.prototype = Base.prototype; window.AudioContext = window.webkitAudioContext = Suivi;
+  const reveil = () => sons.forEach(c => { if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); });
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(e => addEventListener(e, reveil, { capture: true, passive: true }));
+})();
+['gesturestart', 'dblclick', 'contextmenu'].forEach(e => document.addEventListener(e, x => x.preventDefault(), { passive: false }));
+const mot = t => document.getElementById('mot').textContent = t, canvas = document.getElementById('jeu');
+// Images du jeu au format de la carte graphique : ASTC pour les téléphones, DXT pour les ordinateurs.
+const gl = document.createElement('canvas').getContext('webgl2'), force = new URLSearchParams(location.search).get('textures');
+const astc = force ? force === 'astc' : !!gl && !gl.getExtension('WEBGL_compressed_texture_s3tc') && !!gl.getExtension('WEBGL_compressed_texture_astc');
+if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
+const data = 'Build/WebGL.data.unityweb';
+const config = {
+  arguments: [], dataUrl: astc ? data.replace('.data', '-astc.data') : data, frameworkUrl: 'Build/WebGL.framework.js.unityweb', codeUrl: 'Build/WebGL.wasm.unityweb',
+  streamingAssetsUrl: 'StreamingAssets', companyName: "gracha0", productName: "Récré Rider", productVersion: "1.0",
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2), matchWebGLToCanvasSize: true, showBanner: (m, type) => { console[type === 'error' ? 'error' : 'warn'](m); if (type === 'error') mot('Oups, le jeu n’a pas pu démarrer.'); }
+};
+if (!gl) mot('Ce navigateur est trop ancien pour le jeu.');
+else {
+  const s = document.createElement('script'); s.src = 'Build/WebGL.loader.js';
+  s.onerror = () => mot('Connexion perdue. Recharge la page.');
+  s.onload = () => createUnityInstance(canvas, config, p => { document.getElementById('plein').style.width = 100 * p + '%'; if (p >= .9) mot('On gonfle les pneus…'); })
+    .then(() => { const a = document.getElementById('attente'); a.style.opacity = 0; setTimeout(() => a.remove(), 450); window.recrePret = true; })
+    .catch(e => { console.error(e); mot('Oups, le jeu n’a pas pu démarrer. Recharge la page.'); });
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
