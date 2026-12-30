@@ -5,6 +5,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).pathname.includes('/unity-test/')) return; // page de test Unity : jamais mise en cache par ce jeu
   const put = res => { if (res && (res.ok || res.type === 'opaque')) { const c = res.clone(); caches.open(CACHE).then(k => k.put(req, c)); } return res; };
   // page et code du jeu : réseau d'abord (mises à jour), cache si hors ligne
   const fresh = req.mode === 'navigate' || /\/(index\.html|game\.js|questions\.js)?$/.test(new URL(req.url).pathname) || req.url.endsWith('.js') && !req.url.includes('/vendor/');

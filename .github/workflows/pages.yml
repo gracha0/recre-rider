@@ -18,6 +18,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Version Unity de test, servie à part sous /unity-test/. Si elle manque, le jeu actuel est publié quand même.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: unity-web
+          path: unity-test
+      - run: rm -rf unity-test/.git
       - uses: actions/configure-pages@v5
         with:
           enablement: true
