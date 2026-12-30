@@ -1,0 +1,47 @@
+name: Version Unity (web)
+# Ne touche pas au jeu en ligne : le résultat est un fichier à télécharger dans l'onglet Actions.
+on:
+  push:
+    branches: [unity]
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+    steps:
+      - name: Licence présente ?
+        id: lic
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Secrets Unity absents, rien n'est fabriqué."; fi
+      - if: steps.lic.outputs.ok
+        uses: actions/checkout@v4
+      - if: steps.lic.outputs.ok
+        uses: actions/cache@v4
+        with:
+          path: unity/RecreRider/Library
+          key: unity-web-${{ hashFiles('unity/RecreRider/Assets/**', 'unity/RecreRider/Packages/**') }}
+          restore-keys: unity-web-
+      - if: steps.lic.outputs.ok
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity/RecreRider
+          targetPlatform: WebGL
+          unityVersion: 6000.3.28f1
+          buildMethod: RecreRider.EditorTools.Builder.Web
+          allowDirtyBuild: true
+      - if: steps.lic.outputs.ok
+        uses: actions/upload-artifact@v4
+        with:
+          name: recre-rider-web
+          path: unity/RecreRider/build/WebGL

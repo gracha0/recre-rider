@@ -1,0 +1,1948 @@
+{
+"materials": [
+{
+"name": "Cadre_ffffff",
+"tex": "",
+"color": [
+1.0,
+1.0,
+1.0
+],
+"tile": 1,
+"rough": 0.3,
+"metal": 0.35,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Accent",
+"tex": "",
+"color": [
+0.9046611743911496,
+0.9046611743911496,
+0.9046611743911496
+],
+"tile": 1,
+"rough": 0.4,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Pneu",
+"tex": "",
+"color": [
+0.010960094006488246,
+0.010960094006488246,
+0.011612245179743885
+],
+"tile": 1,
+"rough": 0.9,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Alu",
+"tex": "",
+"color": [
+0.4851499400560704,
+0.5028864580325687,
+0.5271151257058131
+],
+"tile": 1,
+"rough": 0.28,
+"metal": 1,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "NoirMat",
+"tex": "",
+"color": [
+0.012286488356915872,
+0.012983032342173012,
+0.014443843596092545
+],
+"tile": 1,
+"rough": 0.55,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Gomme",
+"tex": "",
+"color": [
+0.016807375752887384,
+0.016807375752887384,
+0.018500220128379697
+],
+"tile": 1,
+"rough": 0.85,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Catadioptre",
+"tex": "",
+"color": [
+0.6307571363461468,
+0.006995410187265387,
+0.010329823029626936
+],
+"tile": 1,
+"rough": 0.15,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0.3,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "CataBlanc",
+"tex": "",
+"color": [
+0.9130986517934192,
+0.9130986517934192,
+0.8713671191987972
+],
+"tile": 1,
+"rough": 0.1,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "CataOrange",
+"tex": "",
+"color": [
+1.0,
+0.25415209433082675,
+0.005181516702338386
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0.2,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Chaine",
+"tex": "",
+"color": [
+0.15292615199615017,
+0.14412847085805777,
+0.13286832155381798
+],
+"tile": 1,
+"rough": 0.35,
+"metal": 1,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "MurBrique",
+"tex": "briques",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.42,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Vitre",
+"tex": "",
+"color": [
+0.010960094006488246,
+0.021219010376003555,
+0.03433980680868217
+],
+"tile": 1,
+"rough": 0.04,
+"metal": 0.0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Rideau",
+"tex": "",
+"color": [
+0.6866853124353135,
+0.6444796819705821,
+0.5520114015120001
+],
+"tile": 1,
+"rough": 0.9,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Menuiserie",
+"tex": "",
+"color": [
+0.8879231178819663,
+0.8713671191987972,
+0.8227857543962835
+],
+"tile": 1,
+"rough": 0.45,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Pierre",
+"tex": "enduit",
+"color": [
+0.5840784178911641,
+0.5088813208549338,
+0.38132601143253014
+],
+"tile": 0.5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Volet",
+"tex": "",
+"color": [
+0.07036009569659588,
+0.1946178304415758,
+0.22696587351009836
+],
+"tile": 1,
+"rough": 0.6,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "PorteRouge",
+"tex": "",
+"color": [
+0.26225065752969623,
+0.028426039504420793,
+0.019382360956935723
+],
+"tile": 1,
+"rough": 0.4,
+"metal": 0,
+"coat": 0.5,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Zinc",
+"tex": "",
+"color": [
+0.26225065752969623,
+0.29177064981753587,
+0.31398871337571754
+],
+"tile": 1,
+"rough": 0.4,
+"metal": 0.8,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Tuiles",
+"tex": "tuiles",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.36,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "MurCreme",
+"tex": "enduit",
+"color": [
+0.8713671191987972,
+0.7379104087727308,
+0.5088813208549338
+],
+"tile": 0.3,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "VoletVert",
+"tex": "",
+"color": [
+0.10702310297826761,
+0.1946178304415758,
+0.06847816984440017
+],
+"tile": 1,
+"rough": 0.6,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "MurRose",
+"tex": "enduit",
+"color": [
+0.7605245046752924,
+0.4620769996544071,
+0.32314320911295075
+],
+"tile": 0.3,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "MurBlanc",
+"tex": "enduit",
+"color": [
+0.8796223968878317,
+0.846873231509858,
+0.7758222183174236
+],
+"tile": 0.3,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Ardoise",
+"tex": "briques",
+"color": [
+0.09305896284668745,
+0.11697066775851084,
+0.1946178304415758
+],
+"tile": 0.8,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "MetalNoir",
+"tex": "",
+"color": [
+0.018500220128379697,
+0.021219010376003555,
+0.024157632448504756
+],
+"tile": 1,
+"rough": 0.45,
+"metal": 0.6,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Ecorce",
+"tex": "ecorce",
+"color": [
+1,
+1,
+1
+],
+"tile": 1,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Feuilles",
+"tex": "feuilles",
+"color": [
+1,
+1,
+1
+],
+"tile": 1,
+"rough": 0.6,
+"metal": 0,
+"coat": 0,
+"cut": true,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1.0
+},
+{
+"name": "FeuillesClaires",
+"tex": "feuilles",
+"color": [
+1.35,
+1.2,
+0.7
+],
+"tile": 1,
+"rough": 0.6,
+"metal": 0,
+"coat": 0,
+"cut": true,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1.0
+},
+{
+"name": "Carrosserie",
+"tex": "",
+"color": [
+0.45078578283822346,
+0.019382360956935723,
+0.013702083047289686
+],
+"tile": 1,
+"rough": 0.28,
+"metal": 0.3,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "VitreAuto",
+"tex": "",
+"color": [
+0.004024717018496307,
+0.006048833022857054,
+0.008023192985384994
+],
+"tile": 1,
+"rough": 0.03,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "PlastiqueGris",
+"tex": "",
+"color": [
+0.06847816984440017,
+0.0822827071298148,
+0.0953074666309647
+],
+"tile": 1,
+"rough": 0.55,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Phare",
+"tex": "",
+"color": [
+0.9822505503331171,
+0.938685728457888,
+0.7912979403326302
+],
+"tile": 1,
+"rough": 0.08,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0.6,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "FeuRouge",
+"tex": "",
+"color": [
+0.39157247774972326,
+0.004776953480693729,
+0.006048833022857054
+],
+"tile": 1,
+"rough": 0.12,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0.3,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "PneuAuto",
+"tex": "",
+"color": [
+0.00972121732023785,
+0.00972121732023785,
+0.010329823029626936
+],
+"tile": 1,
+"rough": 0.85,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "JanteAuto",
+"tex": "",
+"color": [
+0.39675523072562685,
+0.4178850708481375,
+0.44520119451622786
+],
+"tile": 1,
+"rough": 0.3,
+"metal": 0.9,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "BandeBlanche",
+"tex": "",
+"color": [
+0.9130986517934192,
+0.9130986517934192,
+0.8879231178819663
+],
+"tile": 1,
+"rough": 0.3,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Lampe",
+"tex": "",
+"color": [
+1.0,
+0.7605245046752924,
+0.4232676699860717
+],
+"tile": 1,
+"rough": 0.3,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 2,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Haie",
+"tex": "haie",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.7,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "ConeOrange",
+"tex": "",
+"color": [
+0.8713671191987972,
+0.10224173308810132,
+0.006995410187265387
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "PoubelleVerte",
+"tex": "",
+"color": [
+0.028426039504420793,
+0.14702726649759498,
+0.0595112381629812
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Poil",
+"tex": "tissu",
+"color": [
+0.32314320911295075,
+0.11443537382697373,
+0.03433980680868217
+],
+"tile": 3,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Museau",
+"tex": "",
+"color": [
+0.010329823029626936,
+0.006995410187265387,
+0.006048833022857054
+],
+"tile": 1,
+"rough": 0.4,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "BallonNoir",
+"tex": "",
+"color": [
+0.011612245179743885,
+0.011612245179743885,
+0.012983032342173012
+],
+"tile": 1,
+"rough": 0.4,
+"metal": 0,
+"coat": 0.4,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Ballon",
+"tex": "",
+"color": [
+0.8962693533742664,
+0.8962693533742664,
+0.8713671191987972
+],
+"tile": 1,
+"rough": 0.35,
+"metal": 0,
+"coat": 0.4,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Bois",
+"tex": "bois",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.8,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Asphalte",
+"tex": "asphalte",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.16,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Bordure",
+"tex": "enduit",
+"color": [
+0.4851499400560704,
+0.45641102318040466,
+0.39157247774972326
+],
+"tile": 0.8,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Dalles",
+"tex": "dalles",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.42,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Herbe",
+"tex": "herbe",
+"color": [
+1,
+1,
+1
+],
+"tile": 0.25,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Marquage",
+"tex": "",
+"color": [
+0.7156935005064807,
+0.7011018919329731,
+0.6444796819705821
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Eau",
+"tex": "",
+"color": [
+0.02,
+0.03,
+0.04
+],
+"tile": 1,
+"rough": 0.02,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "BonbonRouge",
+"tex": "",
+"color": [
+0.7605245046752924,
+0.043735029256973465,
+0.07618538148130785
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "BonbonVert",
+"tex": "",
+"color": [
+0.04970656598412723,
+0.4232676699860717,
+0.10224173308810132
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "BonbonJaune",
+"tex": "",
+"color": [
+0.9046611743911496,
+0.5520114015120001,
+0.0295568344378088
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Canette",
+"tex": "",
+"color": [
+0.028426039504420793,
+0.21223075741405523,
+0.6724431569576875
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Pansement",
+"tex": "",
+"color": [
+0.8069522576692516,
+0.4851499400560704,
+0.25415209433082675
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_8a5638",
+"tex": "peau",
+"color": [
+0.25415209433082675,
+0.09305896284668745,
+0.03954623527673284
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissuf2f1ec",
+"tex": "tissu",
+"color": [
+0.8879231178819663,
+0.8796223968878317,
+0.83879901174074
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean2f4468",
+"tex": "denim",
+"color": [
+0.03553254938052599,
+0.07225678773883404,
+0.17303951879056478
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Oeil_brun",
+"tex": "oeil_brun",
+"color": [
+1,
+1,
+1
+],
+"tile": 1,
+"rough": 0.12,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1.0
+},
+{
+"name": "Cheveux120d0b",
+"tex": "",
+"color": [
+0.006048833022857054,
+0.004024717018496307,
+0.003346535763899161
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Dents",
+"tex": "",
+"color": [
+0.8631572134541023,
+0.8148465722161012,
+0.7156935005064807
+],
+"tile": 1,
+"rough": 0.25,
+"metal": 0,
+"coat": 0.5,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Cils",
+"tex": "",
+"color": [
+0.01,
+0.008,
+0.007
+],
+"tile": 1,
+"rough": 0.8,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casqueff5a2c",
+"tex": "",
+"color": [
+1.0,
+0.10224173308810132,
+0.02518685962736163
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Mousse",
+"tex": "",
+"color": [
+0.014443843596092545,
+0.01599629336550963,
+0.019382360956935723
+],
+"tile": 1,
+"rough": 0.9,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Sangle",
+"tex": "",
+"color": [
+0.008568125618069307,
+0.009134058702220787,
+0.010329823029626936
+],
+"tile": 1,
+"rough": 0.8,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Basketd8402e",
+"tex": "tissu",
+"color": [
+0.6866853124353135,
+0.05126945837404324,
+0.027320891639074894
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Semelle",
+"tex": "",
+"color": [
+0.8962693533742664,
+0.8796223968878317,
+0.8227857543962835
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Lacet",
+"tex": "",
+"color": [
+0.9559733532492861,
+0.9559733532492861,
+0.9559733532492861
+],
+"tile": 1,
+"rough": 0.8,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Cartable24407a",
+"tex": "",
+"color": [
+0.017641954488384078,
+0.05126945837404324,
+0.1946178304415758
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Bande",
+"tex": "",
+"color": [
+0.8069522576692516,
+0.83879901174074,
+0.83879901174074
+],
+"tile": 1,
+"rough": 0.2,
+"metal": 0.6,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_dba382",
+"tex": "peau",
+"color": [
+0.7083757798916868,
+0.3662525955988395,
+0.2232279573168085
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissueebc3a",
+"tex": "tissu",
+"color": [
+0.8549926081242338,
+0.5028864580325687,
+0.042311410620809675
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean2d3a6a",
+"tex": "denim",
+"color": [
+0.03280152736856237,
+0.052889263276012094,
+0.18016058857257222
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Oeil_noisette",
+"tex": "oeil_noisette",
+"color": [
+1,
+1,
+1
+],
+"tile": 1,
+"rough": 0.12,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1.0
+},
+{
+"name": "Cheveux5a2f1a",
+"tex": "",
+"color": [
+0.10224173308810132,
+0.028426039504420793,
+0.010329823029626936
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casque3aa6b9",
+"tex": "",
+"color": [
+0.042311410620809675,
+0.38132601143253014,
+0.4851499400560704
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Basketf0f0f0",
+"tex": "tissu",
+"color": [
+0.8713671191987972,
+0.8713671191987972,
+0.8713671191987972
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cartable5b6bd6",
+"tex": "",
+"color": [
+0.10461648409110419,
+0.14702726649759498,
+0.6724431569576875
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_cf9a74",
+"tex": "peau",
+"color": [
+0.6239603916750761,
+0.32314320911295075,
+0.17464740365558504
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissu5b8f72",
+"tex": "tissu",
+"color": [
+0.10461648409110419,
+0.27467731206038465,
+0.16826940018969075
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean4b4a48",
+"tex": "denim",
+"color": [
+0.08795011962074484,
+0.0855977123055002,
+0.08100408336613221
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cheveux2a1a14",
+"tex": "",
+"color": [
+0.02315336617811041,
+0.010329823029626936,
+0.006995410187265387
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casque2a2d34",
+"tex": "",
+"color": [
+0.02315336617811041,
+0.026241221894849898,
+0.03433980680868217
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Basket26364f",
+"tex": "tissu",
+"color": [
+0.019382360956935723,
+0.03688945040110004,
+0.07818742180518633
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cartabled9483a",
+"tex": "",
+"color": [
+0.6938717612919899,
+0.06480326669290577,
+0.042311410620809675
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_5d3724",
+"tex": "peau",
+"color": [
+0.10946171077829933,
+0.0382043715953465,
+0.017641954488384078
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissud9583a",
+"tex": "tissu",
+"color": [
+0.6938717612919899,
+0.09758734714186246,
+0.042311410620809675
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean5a4a3a",
+"tex": "denim",
+"color": [
+0.12780216636012665,
+0.0855977123055002,
+0.052889263276012094
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cheveux0f0b0a",
+"tex": "",
+"color": [
+0.004776953480693729,
+0.003346535763899161,
+0.003035269835488375
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casquef2c94c",
+"tex": "",
+"color": [
+0.8879231178819663,
+0.5840784178911641,
+0.07227185068231748
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Basketf2f2f2",
+"tex": "tissu",
+"color": [
+0.8879231178819663,
+0.8879231178819663,
+0.8879231178819663
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cartable2f8f8a",
+"tex": "",
+"color": [
+0.028426039504420793,
+0.27467731206038465,
+0.25415209433082675
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_e2b08c",
+"tex": "peau",
+"color": [
+0.7605245046752924,
+0.43415363617474895,
+0.26225065752969623
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissu7a8fe0",
+"tex": "tissu",
+"color": [
+0.1946178304415758,
+0.27467731206038465,
+0.7454042095403874
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean22263f",
+"tex": "denim",
+"color": [
+0.01999536670688704,
+0.024227951196169654,
+0.06213320748015904
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cheveux120e10",
+"tex": "",
+"color": [
+0.006048833022857054,
+0.004391442037410293,
+0.005181516702338386
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casquee8e4ea",
+"tex": "",
+"color": [
+0.8069522576692516,
+0.7758222183174236,
+0.8227857543962835
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Baskete88aa8",
+"tex": "tissu",
+"color": [
+0.8069522576692516,
+0.25415209433082675,
+0.39157247774972326
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cartablef2c94c",
+"tex": "",
+"color": [
+0.8879231178819663,
+0.5840784178911641,
+0.07227185068231748
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Peau_e3ae90",
+"tex": "peau",
+"color": [
+0.768151147247507,
+0.4232676699860717,
+0.2788942634768104
+],
+"tile": 5,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 0.5
+},
+{
+"name": "Tissuc9453a",
+"tex": "tissu",
+"color": [
+0.5840784178911641,
+0.0595112381629812,
+0.042311410620809675
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Jean6a5a48",
+"tex": "denim",
+"color": [
+0.18016058857257222,
+0.12780216636012665,
+0.08100408336613221
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Oeil_bleu",
+"tex": "oeil_bleu",
+"color": [
+1,
+1,
+1
+],
+"tile": 1,
+"rough": 0.12,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1.0
+},
+{
+"name": "Cheveuxb07a3a",
+"tex": "",
+"color": [
+0.43415363617474895,
+0.1946178304415758,
+0.042311410620809675
+],
+"tile": 1,
+"rough": 0.5,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Casque2f6f4a",
+"tex": "",
+"color": [
+0.028426039504420793,
+0.1589608350608804,
+0.06847816984440017
+],
+"tile": 1,
+"rough": 0.22,
+"metal": 0,
+"coat": 1,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+},
+{
+"name": "Basket33363c",
+"tex": "tissu",
+"color": [
+0.033104766570885055,
+0.03688945040110004,
+0.04518620438567554
+],
+"tile": 34,
+"rough": -1,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": true,
+"bump": 1.0
+},
+{
+"name": "Cartable8a4a2a",
+"tex": "",
+"color": [
+0.25415209433082675,
+0.06847816984440017,
+0.02315336617811041
+],
+"tile": 1,
+"rough": 0.7,
+"metal": 0,
+"coat": 0,
+"cut": false,
+"emit": 0,
+"alpha": 1,
+"normal": false,
+"bump": 1
+}
+]
+}
