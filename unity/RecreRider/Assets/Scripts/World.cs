@@ -19,9 +19,15 @@ namespace RecreRider
         public static Font GameFont => font ? font : font = Resources.Load<Font>("Fonts/BarlowCondensed_800ExtraBold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
         public static Material Mat(string n) { if (!mats.TryGetValue(n, out var m) || !m) { m = Resources.Load<Material>("Materials/" + n); if (!m) Debug.LogError("Matériau absent : " + n); mats[n] = m; } return m; }
+        /// <summary>Charge un modèle sous un support vide : Unity importe les FBX tournés de 180° et garde parfois une rotation de 90° à leur racine, que le jeu ne doit pas écraser.</summary>
+        public static GameObject Model(string model, Transform parent)
+        {
+            var root = new GameObject(model); root.transform.SetParent(parent, false); var m = Instantiate(Resources.Load<GameObject>("Models/" + model), root.transform).transform;
+            m.localRotation = Quaternion.Euler(0, 180, 0) * m.localRotation; return root;
+        }
         public Transform Spawn(string model, float x, float d, float y = 0, float yaw = 0, float scale = 1)
         {
-            var g = Instantiate(Resources.Load<GameObject>("Models/" + model), transform); g.name = model; var t = g.transform; Place(t, x, d, y, yaw); t.localScale *= scale; return t;
+            var g = Model(model, transform); var t = g.transform; Place(t, x, d, y, yaw); t.localScale *= scale; return t;
         }
         public void Place(Transform t, float x, float d, float y = 0, float yaw = 0) { t.position = track.At(x, d, y); t.rotation = Quaternion.Euler(0, track.Yaw(d) * Mathf.Rad2Deg + yaw, 0); }
         float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);

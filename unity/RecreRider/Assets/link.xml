@@ -1,0 +1,8 @@
+<linker>
+  <!-- GameObject.CreatePrimitive a besoin de ces classes, que la version web retire sinon -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+  </assembly>
+</linker>

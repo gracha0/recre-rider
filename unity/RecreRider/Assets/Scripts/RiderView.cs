@@ -24,8 +24,8 @@ namespace RecreRider
         void Build(string kidName, Color paint)
         {
             Lean = new GameObject("Appui").transform; Lean.SetParent(transform, false);
-            bike = Instantiate(Resources.Load<GameObject>("Models/Velo"), Lean).transform;
-            kid = Instantiate(Resources.Load<GameObject>("Models/Enfant_" + kidName), Lean).transform;
+            bike = World.Model("Velo", Lean).transform;
+            kid = World.Model("Enfant_" + kidName, Lean).transform;
             foreach (var r in bike.GetComponentsInChildren<Renderer>())
             {
                 var m = r.sharedMaterials;
