@@ -44,10 +44,10 @@ if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
 const debout = () => innerHeight >= innerWidth, seul = () => navigator.standalone === true;
 const taille = () => { const e = debout() ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), m = e - innerHeight, h = seul() && m > 0 && m < 90 ? e + 'px' : '100%'; for (const x of [document.documentElement, document.body, canvas]) x.style.height = h; };
 taille(); ['resize', 'orientationchange', 'pageshow'].forEach(e => addEventListener(e, () => { taille(); setTimeout(taille, 400); }));
-const v = '?v=0.3.0', data = 'Build/WebGL.data.unityweb';
+const v = '?v=0.4.0', data = 'Build/WebGL.data.unityweb';
 const config = {
   arguments: [], dataUrl: (astc ? data.replace('.data', '-astc.data') : data) + v, frameworkUrl: 'Build/WebGL.framework.js.unityweb' + v, codeUrl: 'Build/WebGL.wasm.unityweb' + v,
-  streamingAssetsUrl: 'StreamingAssets', companyName: "gracha0", productName: "Récré Rider", productVersion: "0.3.0",
+  streamingAssetsUrl: 'StreamingAssets', companyName: "gracha0", productName: "Récré Rider", productVersion: "0.4.0",
   devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2), matchWebGLToCanvasSize: true, showBanner: (m, type) => { console[type === 'error' ? 'error' : 'warn'](m); if (type === 'error') mot('Oups, le jeu n’a pas pu démarrer.'); }
 };
 if (!gl) mot('Ce navigateur est trop ancien pour le jeu.');
