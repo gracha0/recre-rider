@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace RecreRider
 {
     public enum ObKind { Cone, Bin, Puddle, Dog, Ball, Ramp, Car }
-    public class Obstacle { public ObKind kind; public float x, d, r, vx; public bool on, hit, passed; public Transform t; }
+    public class Obstacle { public ObKind kind; public float x, d, r, vx; public bool on, hit, passed, big; public Transform t; }
     public class Pickup { public int kind, value; public float x, d; public bool got; public Transform t; public Puzzle owner; } // 0 bonbon, 1 canette, 2 pansement, 3 nombre
     public class Gate { public Puzzle p; public float d, boardD, revealD; public bool shown, done, memoShown; public Renderer[] panels = new Renderer[3]; public TextMesh[] labels = new TextMesh[3]; public int sum; }
 
@@ -85,7 +85,7 @@ namespace RecreRider
                 var p = kind == PuzzleKind.Memory ? Puzzles.Memory(rng, tier) : kind == PuzzleKind.ExactSum ? Puzzles.Exact(rng, tier) : Puzzles.Question(rng, tier);
                 var g = new Gate { p = p, d = d, revealD = p.kind == PuzzleKind.ExactSum ? 165 : 150 - diff * 22, boardD = d - Mathf.Min(170, gap * .7f) }; gates.Add(g); BuildGate(g);
             }
-            bool Free(float d) { foreach (var g in gates) if (d > g.d - (g.p.kind == PuzzleKind.ExactSum ? 160 : 32) && d < g.d + 22) return false; return d > 60 && d < track.Length - 45; }
+            bool Free(float d) { foreach (var g in gates) if (d > g.d - (g.p.kind == PuzzleKind.ExactSum ? 160 : 32) && d < g.d + 22) return false; return d > 60 && d < track.Length - (def.chase ? 115 : 45); }
             var bag = new[] { ObKind.Cone, ObKind.Cone, ObKind.Bin, ObKind.Puddle, ObKind.Dog, ObKind.Ball, ObKind.Ramp, ObKind.Ramp, ObKind.Car };
             for (float d = 80; d < track.Length - 50; d += R(24, 46) / (def.density * (1 + diff * .15f)))
             {
@@ -98,6 +98,11 @@ namespace RecreRider
             {
                 float side = rng.Next(2) == 0 ? -1 : 1; if (o.kind == ObKind.Dog || o.kind == ObKind.Ball) o.x = side * 8.3f; if (o.kind == ObKind.Car) o.x = side * 34;
                 o.t = o.kind == ObKind.Puddle ? Puddle(o) : Spawn(o.kind switch { ObKind.Cone => "Cone", ObKind.Bin => "Poubelle", ObKind.Dog => "Chien", ObKind.Ball => "Ballon", ObKind.Ramp => "Tremplin", _ => "Voiture" }, o.x, o.d, 0, o.kind == ObKind.Bin ? R(0, 360) : 0); o.t.gameObject.SetActive(false);
+            }
+            if (def.chase)
+            {   // saut final : la rue est barrée par des voitures, des tremplins occupent toute la largeur
+                float j = track.Length - 70; for (int i = -2; i <= 2; i++) { var o = Ob(ObKind.Ramp, i * 2.4f, j); o.big = true; o.t = Spawn("Tremplin", o.x, j); obs.Add(o); }
+                foreach (float x in new[] { -4.4f, 0, 4.4f }) { var o = Ob(ObKind.Car, x, j + 5.5f); o.on = true; o.t = Spawn("Voiture", x, o.d, 0, 90); obs.Add(o); }
             }
         }
         Transform Puddle(Obstacle o)
