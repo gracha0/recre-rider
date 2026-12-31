@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-html, body { margin: 0; height: 100%; background: #12172f; overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-body #jeu { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+html, body { margin: 0; height: 100%; background: #12172f; overflow: hidden; position: absolute; top: 0; left: 0; width: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body #jeu { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 body #zones { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 body #attente { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(#24407a, #12172f); color: #fff; font: 800 18px "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif; text-align: center; transition: opacity .4s; }
 body #attente h1 { margin: 0 0 28px; font-size: 64px; line-height: .92; } #attente h1 span { color: #ffd140; display: block; padding-left: 40px; }
@@ -40,15 +40,19 @@ const mot = t => document.getElementById('mot').textContent = t, canvas = docume
 const gl = document.createElement('canvas').getContext('webgl2'), force = new URLSearchParams(location.search).get('textures');
 const astc = force ? force === 'astc' : !!gl && !gl.getExtension('WEBGL_compressed_texture_s3tc') && !!gl.getExtension('WEBGL_compressed_texture_astc');
 if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
-const data = 'Build/WebGL.data.unityweb';
+// Ouvert depuis l'écran d'accueil, iOS oublie parfois la hauteur de la barre d'état et laisse une bande vide en bas : on prend alors la hauteur réelle de l'écran.
+const debout = () => innerHeight >= innerWidth, seul = () => navigator.standalone === true;
+const taille = () => { const e = debout() ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), m = e - innerHeight, h = seul() && m > 0 && m < 90 ? e + 'px' : '100%'; for (const x of [document.documentElement, document.body, canvas]) x.style.height = h; };
+taille(); ['resize', 'orientationchange', 'pageshow'].forEach(e => addEventListener(e, () => { taille(); setTimeout(taille, 400); }));
+const v = '?v=0.3.0', data = 'Build/WebGL.data.unityweb';
 const config = {
-  arguments: [], dataUrl: astc ? data.replace('.data', '-astc.data') : data, frameworkUrl: 'Build/WebGL.framework.js.unityweb', codeUrl: 'Build/WebGL.wasm.unityweb',
-  streamingAssetsUrl: 'StreamingAssets', companyName: "gracha0", productName: "Récré Rider", productVersion: "1.0",
+  arguments: [], dataUrl: (astc ? data.replace('.data', '-astc.data') : data) + v, frameworkUrl: 'Build/WebGL.framework.js.unityweb' + v, codeUrl: 'Build/WebGL.wasm.unityweb' + v,
+  streamingAssetsUrl: 'StreamingAssets', companyName: "gracha0", productName: "Récré Rider", productVersion: "0.3.0",
   devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2), matchWebGLToCanvasSize: true, showBanner: (m, type) => { console[type === 'error' ? 'error' : 'warn'](m); if (type === 'error') mot('Oups, le jeu n’a pas pu démarrer.'); }
 };
 if (!gl) mot('Ce navigateur est trop ancien pour le jeu.');
 else {
-  const s = document.createElement('script'); s.src = 'Build/WebGL.loader.js';
+  const s = document.createElement('script'); s.src = 'Build/WebGL.loader.js' + v;
   s.onerror = () => mot('Connexion perdue. Recharge la page.');
   s.onload = () => createUnityInstance(canvas, config, p => { document.getElementById('plein').style.width = 100 * p + '%'; if (p >= .9) mot('On gonfle les pneus…'); })
     .then(() => { const a = document.getElementById('attente'); a.style.opacity = 0; setTimeout(() => a.remove(), 450); window.recrePret = true; })
