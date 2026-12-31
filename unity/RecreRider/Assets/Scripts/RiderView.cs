@@ -52,13 +52,14 @@ namespace RecreRider
             Aim(a, b[m].position, K - A); Aim(m, b[e].position, A + n * D - b[m].position);
         }
 
+        /// <param name="effort">0 assis, 1 debout sur les pédales.</param>
         /// <param name="kick">0 au repos, 1 jambe tendue ; signe = côté.</param>
-        public void Tick(float dt, float speed, float steering, float kick, bool sprint, bool airborne, float crash, int fallDir, float lookX)
+        public void Tick(float dt, float speed, float steering, float kick, float effort, bool airborne, float crash, int fallDir, float lookX)
         {
-            spin += speed * dt / WheelR; angle += speed * dt * (sprint ? 1.75f : 1.45f) * (airborne || crash > 0 ? 0 : 1);
+            spin += speed * dt / WheelR; effort = Mathf.SmoothStep(0, 1, effort); angle += Mathf.Min(speed * .85f, 16) * dt * /* environ 100 tours par minute assis, 140 en sprint */ (airborne || crash > 0 ? 0 : 1);
             lean = Mathf.Lerp(lean, Mathf.Clamp(-steering * Mathf.Lerp(8, 24, speed / 16f), -30, 30), 1 - Mathf.Exp(-10 * dt));
             fall = Mathf.MoveTowards(fall, crash > 0 ? 1 : 0, dt * (crash > 0 ? 3.5f : 2.2f)); hop = Mathf.Lerp(hop, airborne ? 1 : 0, 1 - Mathf.Exp(-9 * dt));
-            float sway = sprint ? Mathf.Sin(angle) * 7 : Mathf.Sin(angle) * 1.2f;                // danseuse
+            float sway = -Mathf.Sin(angle) * Mathf.Lerp(1, 5.5f, effort);                // danseuse : le vélo penche à l'opposé du pied qui pousse
             Lean.localRotation = Quaternion.Euler(-hop * 13, 0, lean + sway * (1 - fall) - fallDir * 82 * Mathf.SmoothStep(0, 1, fall));
             Lean.localPosition = new Vector3(0, .16f * Mathf.SmoothStep(0, 1, fall), 0);
 
@@ -69,9 +70,9 @@ namespace RecreRider
             wheelR.localRotation = wr0; wheelR.rotation = Quaternion.AngleAxis(spin * Mathf.Rad2Deg % 360, Lean.right) * wheelR.rotation;
 
             foreach (var (t, p, q) in bind) { t.localPosition = p; t.localRotation = q; }
-            float stand = Mathf.Max(sprint ? 1 : 0, hop) * (1 - fall);
+            float stand = Mathf.Max(effort, hop) * (1 - fall);
             var pel = b["pelvis"]; Vector3 hips = (b["thigh_l"].position + b["thigh_r"].position) / 2;
-            pel.position += W(Seat + new Vector3(Mathf.Sin(angle) * .012f, stand * .10f, stand * .10f)) - hips; Turn("pelvis", 16);
+            pel.position += W(Seat + new Vector3(-Mathf.Sin(angle) * Mathf.Lerp(.010f, .045f, effort), stand * .10f - effort * .014f * Mathf.Cos(angle * 2), stand * .10f)) - hips; Turn("pelvis", 16);
             float breath = Mathf.Sin(Time.time * 5) * 1.2f; Turn("spine_01", 9 + stand * 6); Turn("spine_02", 11 + breath); Turn("spine_03", 9);
             float reach = (Vector3.Distance(b["upperarm_l"].position, b["lowerarm_l"].position) + Vector3.Distance(b["lowerarm_l"].position, b["hand_l"].position)) * .95f;
             for (int i = 0; i < 12 && Vector3.Distance(b["upperarm_l"].position, W(Hand(-1))) > reach; i++) Turn("spine_01", 3);

@@ -7,7 +7,7 @@ namespace RecreRider
     public class Rider
     {
         public string name; public bool ai; public RiderView view; public Color color;
-        public float x, d, y, vy, v, steer, steerV, crash, inv, kick, kickDir, kickCd, boost, wobble, think, tx, basis, aggr, draft; public int fallDir = 1, finish, hearts = 3, gate = -1, lane; public bool air, sprint; public float energy = .6f;
+        public float x, d, y, vy, v, steer, steerV, crash, inv, kick, kickDir, kickCd, boost, wobble, think, tx, basis, aggr, draft; public int fallDir = 1, finish, hearts = 3, gate = -1, lane; public bool air, sprint, tired; public float energy = .6f, effort; // effort : 0 assis, 1 en danseuse, toujours progressif
     }
     [System.Serializable] public class Difficulty
     {
@@ -53,7 +53,7 @@ namespace RecreRider
         public void Tick(float dt, float steer, bool sprint)
         {
             time += dt; int before = Mathf.CeilToInt(count); if (count > -1) { count -= dt; if (Mathf.CeilToInt(count) != before && before > 0) Sound(before > 1 ? "tick" : "bell", 1); }
-            bool go = count <= 0; me.steer = go ? steer : 0; me.sprint = go && sprint && me.energy > 0 && me.crash <= 0 && me.finish == 0; me.energy = Mathf.Clamp01(me.energy + (me.sprint ? -.30f : .035f + .22f * me.draft) * dt);
+            bool go = count <= 0; me.steer = go ? steer : 0; if (me.energy <= .001f) me.tired = true; else if (!sprint || me.energy > .25f) me.tired = me.tired && me.energy < .08f; me.sprint = go && sprint && !me.tired && me.crash <= 0 && me.finish == 0; me.energy = Mathf.Clamp01(me.energy + (me.sprint ? -.30f : .035f + .22f * me.draft) * dt);
             if (go) { foreach (var r in riders) if (r.ai) Think(r, dt); }
             foreach (var r in riders) Move(r, dt, go);
             if (go) { Contacts(); Obstacles(dt); Gates(dt); Pickups(); }
@@ -84,15 +84,17 @@ namespace RecreRider
             // aspiration : rouler juste derrière un autre recharge le sprint et fait gagner un peu de vitesse
             bool drafting = false; Rider near = null; float nd = 4; foreach (var o in riders) { if (o == r) continue; float dd = o.d - r.d; if (o.crash <= 0 && dd > 1.6f && dd < 6 && Mathf.Abs(o.x - r.x) < .8f) drafting = true; if (Mathf.Abs(dd) < nd) { nd = Mathf.Abs(dd); near = o; } }
             r.draft = Mathf.MoveTowards(r.draft, go && drafting ? 1 : 0, dt * 2);
-            float gap = r.d - me.d, target = !go ? 0 : r.finish > 0 ? 4 : r.ai ? r.basis * (gap > 40 ? .9f : gap < -40 ? 1.13f : 1) : r.sprint ? 17.5f : 12.6f; target = target * (1 - world.track.Slope(r.d) * 1.6f) + r.draft * (r.ai ? .4f : 1.3f) + (r.boost > 0 ? 5 * Mathf.Min(1, r.boost) : 0); if (r.wobble > 0) target *= .72f;
+            // on se lève et on se rassied en douceur ; quand l'énergie s'épuise, l'effort retombe avant la fin
+            float want = !go || r.crash > 0 ? 0 : r.ai ? Mathf.InverseLerp(13.4f, 15.6f, r.v) : r.sprint ? Mathf.Clamp01(.35f + r.energy / .18f * .65f) : 0; r.effort = Mathf.MoveTowards(r.effort, want, dt / (want > r.effort ? .6f : .9f));
+            float gap = r.d - me.d, target = !go ? 0 : r.finish > 0 ? 4 : r.ai ? r.basis * (gap > 40 ? .9f : gap < -40 ? 1.13f : 1) : Mathf.Lerp(12.6f, 17.5f, Mathf.SmoothStep(0, 1, r.effort)); target = target * (1 - world.track.Slope(r.d) * 1.6f) + r.draft * (r.ai ? .4f : 1.3f) + (r.boost > 0 ? 5 * Mathf.Min(1, r.boost) : 0); if (r.wobble > 0) target *= .72f;
             if (r.crash > 0) { r.crash -= dt; r.v = Mathf.Max(0, r.v - 14 * dt); r.steerV = 0; }
-            else { r.v += Mathf.Clamp(target - r.v, -9 * dt, (r.boost > 0 ? 9 : 4.5f) * dt); float st = r.steer + (r.wobble > 0 ? Mathf.Sin(time * 16 + r.d) * 1.1f : 0); r.steerV = Mathf.Lerp(r.steerV, st, 1 - Mathf.Exp(-(r.ai ? 6 : 9) * dt)); r.x += r.steerV * 5.8f * Mathf.Clamp01(r.v / 6) * dt; }
+            else { r.v += Mathf.Clamp(target - r.v, -(r.ai || r.wobble > 0 || r.finish > 0 ? 9 : 3.2f) * dt, (r.boost > 0 ? 9 : 4.5f) * dt); float st = r.steer + (r.wobble > 0 ? Mathf.Sin(time * 16 + r.d) * 1.1f : 0); r.steerV = Mathf.Lerp(r.steerV, st, 1 - Mathf.Exp(-(r.ai ? 6 : 9) * dt)); r.x += r.steerV * 5.8f * Mathf.Clamp01(r.v / 6) * dt; }
             r.x = Mathf.Clamp(r.x, -Track.MaxX, Track.MaxX); r.d += r.v * dt;
             if (r.air) { r.vy -= 17 * dt; r.y += r.vy * dt; if (r == me) hopCharge += dt; if (r.y <= 0) { r.y = 0; r.air = false; if (r == me) { Sound("land", .8f); shake = .14f; if (hopCharge > .85f) Score(Mathf.RoundToInt(hopCharge * 200), 1, $"Saut de {hopCharge:0.0} s !"); hopCharge = 0; } } }
             if (r.finish == 0 && r.d >= world.track.Length) { r.finish = ++order; if (r == me && !over) { over = won = true; endT = 2.2f; Sound("win", 1); Burst(world.track.At(me.x, me.d, 2), new Color(1, .8f, .25f), 60); } }
             var t = r.view.transform; t.position = world.track.At(r.x, r.d, r.y); var fwd = world.track.Rot(r.d) * Quaternion.Euler(0, r.steerV * 9, 0); t.rotation = fwd;
             float look = r.steerV * 14 + (near != null ? Mathf.Clamp((near.x - r.x) * 11, -45, 45) * (Mathf.Sin(time * .9f + r.basis) > .2f ? 1 : 0) : 0);
-            r.view.Tick(dt, r.v, r.steerV, r.kick > 0 ? r.kickDir * Mathf.Sin((1 - r.kick / .34f) * Mathf.PI) : 0, r == me ? r.sprint : r.v > 14, r.air, r.crash, r.fallDir, look);
+            r.view.Tick(dt, r.v, r.steerV, r.kick > 0 ? r.kickDir * Mathf.Sin((1 - r.kick / .34f) * Mathf.PI) : 0, r.effort, r.air, r.crash, r.fallDir, look);
         }
         void Contacts()
         {

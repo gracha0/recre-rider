@@ -10,7 +10,7 @@ namespace RecreRider
     public class Game : MonoBehaviour
     {
         internal Race race; Sfx sfx; Camera cam; ParticleSystem fx; RectTransform safe, menu, hud, result, pausePane, quizBox; Text quizQ, rankT, scoreT, comboT, speedT, countT, flashT, heartsT, memoTimer; readonly Text[] ans = new Text[3]; Image energy; RectTransform[] dots;
-        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; readonly float[] edge = new float[5]; Vector4 seen; CanvasScaler scaler; System.Action showResult; bool low; float menuT, frame = 1 / 60f, settle = .3f; bool sized; public static bool AutoScale = true;
+        Hold left, right, sprint, kickL, kickR, hop; float flash, scale = 1; int level, diff; bool paused; Vector3 camPos, camLook; Transform[] parade = new Transform[0]; World menuWorld; readonly float[] edge = new float[5]; Vector4 seen; CanvasScaler scaler; System.Action showResult; bool low; float menuT, frame = 1 / 60f, settle = .3f; bool sized, useless; float before, previous; public static bool AutoScale = true;
         void Start()
         {
             Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; diff = PlayerPrefs.GetInt("diff", 1); sfx = gameObject.AddComponent<Sfx>(); sfx.on = PlayerPrefs.GetInt("son", 1) == 1; cam = Camera.main; BuildFx(); BuildUi(); ShowMenu();
@@ -65,7 +65,7 @@ namespace RecreRider
         void Clear() { if (race) Destroy(race.gameObject); race = null; if (menuWorld) Destroy(menuWorld.gameObject); menuWorld = null; parade = new Transform[0]; if (menu) Destroy(menu.gameObject); if (result) Destroy(result.gameObject); }
         void ShowMenu()
         {
-            Clear(); hud.gameObject.SetActive(false); MenuUi();
+            Clear(); hud.gameObject.SetActive(false); MenuUi(); Lighten(false);
             menuWorld = new GameObject("Rue du menu").AddComponent<World>(); menuWorld.Build(LevelDef.All[0], 0, 5); parade = new Transform[6]; for (int i = 0; i < 6; i++) { var v = RiderView.Create(i == 5 ? "Toi" : Race.Kids[i].n, i == 5 ? Ui.Orange : Race.Kids[i].c, menuWorld.transform); parade[i] = v.transform; }
         }
         /// <summary>Titre en haut et boutons en bas ; sur un téléphone couché, titre à gauche et boutons à droite.</summary>
@@ -80,7 +80,7 @@ namespace RecreRider
         }
         internal void StartRace(int li)
         {
-            Clear(); level = li; race = new GameObject("Course").AddComponent<Race>(); race.Flash = (s, c) => { flashT.text = s; flashT.color = c; flash = 1.6f; }; race.Sound = sfx.Play; race.Burst = Burst; race.Ended = End; race.Begin(li, diff); hud.gameObject.SetActive(true); flash = 0; scale = 1; camPos = race.world.track.At(0, -20, 3); camLook = race.world.track.At(0, 0, 1);
+            Clear(); level = li; useless = false; before = 0; Lighten(LevelDef.All[li].night); race = new GameObject("Course").AddComponent<Race>(); race.Flash = (s, c) => { flashT.text = s; flashT.color = c; flash = 1.6f; }; race.Sound = sfx.Play; race.Burst = Burst; race.Ended = End; race.Begin(li, diff); hud.gameObject.SetActive(true); flash = 0; scale = 1; camPos = race.world.track.At(0, -20, 3); camLook = race.world.track.At(0, 0, 1);
         }
         void Pause(bool on) { if (race == null || on && race.over) return; paused = on; if (on) quizBox.gameObject.SetActive(false); pausePane.gameObject.SetActive(on); pausePane.SetAsLastSibling(); }
         void OnApplicationPause(bool p) { if (p) Pause(true); }
@@ -108,12 +108,21 @@ namespace RecreRider
             race.slow = Mathf.Max(0, race.slow - rt); scale = Mathf.Lerp(scale, race.slow > 0 ? .3f : 1, 1 - Mathf.Exp(-14 * rt)); race.Tick(rt * scale, st, sp); if (race == null) return;
             Follow(rt); Hud(rt); sfx.Ride(race.me.v, race.me.air, race.me.sprint, !race.over);
         }
-        /// <summary>Si l'appareil peine, réduit la finesse de l'image 3D (jamais les textes) pour rester fluide.</summary>
+        /// <summary>Si l'appareil peine, réduit la finesse de l'image 3D (jamais les textes), mais seulement si cela accélère vraiment le jeu : quand c'est le processeur ou le mode économie d'énergie qui limite, la finesse est rendue.</summary>
         void Adapt()
         {
             if (Time.unscaledDeltaTime > .5f) return; frame = Mathf.Lerp(frame, Time.unscaledDeltaTime, .05f); if ((settle -= Time.unscaledDeltaTime) > 0) return;
-            var a = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!a) return; // au départ, pas plus d'environ 1,3 million de pixels en 3D : inutile de calculer toute la finesse d'un écran Retina
-            if (!sized) { sized = true; a.renderScale = Mathf.Clamp(Mathf.Sqrt(1300000f / (Screen.width * Screen.height)), .5f, 1); settle = 2; return; } if (frame > 1 / 40f && a.renderScale > .51f) { a.renderScale = Mathf.Max(.5f, a.renderScale - .1f); settle = 1.5f; }
+            var a = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!a) return; float px = Screen.width * Screen.height, min = Mathf.Clamp(Mathf.Sqrt(700000 / px), .5f, 1);
+            // au départ, pas plus d'environ 1,3 million de pixels en 3D : inutile de calculer toute la finesse d'un écran Retina
+            if (!sized) { sized = true; a.renderScale = Mathf.Clamp(Mathf.Sqrt(1300000 / px), .5f, 1); settle = 2; return; }
+            if (before > 0) { if (frame > before * .93f) { a.renderScale = previous; useless = true; } before = 0; settle = 1; return; }
+            if (!useless && frame > 1 / 36f && a.renderScale > min + .01f) { previous = a.renderScale; before = frame; a.renderScale = Mathf.Max(min, a.renderScale - .125f); settle = 2; }
+        }
+        /// <summary>Sur téléphone : pas de flou de mouvement, ombres et halo plus légers. La nuit, seules les ombres proches comptent.</summary>
+        void Lighten(bool night)
+        {
+            var a = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset; if (!a) return; bool tel = Application.isMobilePlatform; a.shadowDistance = night ? 16 : tel ? 32 : 45; if (!tel) return; a.mainLightShadowmapResolution = night ? 512 : 1024;
+            var v = FindFirstObjectByType<Volume>().profile; if (v.TryGet<MotionBlur>(out var mb)) mb.active = false; if (v.TryGet<Bloom>(out var b)) { b.downscale.Override(BloomDownscaleMode.Quarter); b.maxIterations.Override(4); }
         }
         void Follow(float dt)
         {
@@ -121,7 +130,7 @@ namespace RecreRider
             Vector3 want = tr.At(p.x * .82f, p.d - back, up + p.y * .5f), look = tr.At(p.x * .9f, p.d + 6.5f, 1.05f + p.y * .6f); if (p.crash > 0) { want = tr.At(p.x + 2.2f, p.d - 3, 1.1f); look = tr.At(p.x, p.d, .5f); }
             camPos = Vector3.Lerp(camPos, want, 1 - Mathf.Exp(-(p.crash > 0 ? 3.5f : 9) * dt)); camLook = Vector3.Lerp(camLook, look, 1 - Mathf.Exp(-11 * dt)); race.shake = Mathf.Max(0, race.shake - dt); float road = p.v * .0011f; float n = Time.time * 23;
             cam.transform.position = camPos + new Vector3(Mathf.PerlinNoise(n, 0) - .5f, Mathf.PerlinNoise(0, n) - .5f, 0) * (race.shake * .8f + (p.air ? 0 : road)); cam.transform.rotation = Quaternion.LookRotation(camLook - cam.transform.position, Vector3.up) * Quaternion.Euler(0, 0, -p.steerV * 3.2f);
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, (wide ? 52 : 64) + Mathf.Clamp(p.v - 11, 0, 11) * 1.4f + (p.boost > 0 ? 7 : 0), 1 - Mathf.Exp(-5 * dt));
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, (wide ? 52 : 64) + Mathf.Clamp(p.v - 11, 0, 11) * 1.4f + p.effort * 2.5f + (p.boost > 0 ? 7 : 0), 1 - Mathf.Exp(-5 * dt));
         }
         void Hud(float dt)
         {
@@ -133,7 +142,7 @@ namespace RecreRider
         void MenuFrame(float dt)
         {
             sfx.Ride(0, false, false, false); if (!menuWorld) return; menuT += dt; var tr = menuWorld.track; float lead = 20 + menuT * 5.5f % (tr.Length - 100);
-            for (int i = 0; i < parade.Length; i++) { float x = -2.6f + i % 3 * 2.4f + Mathf.Sin(menuT * .7f + i) * .3f, d = lead - i / 3 * 2.8f - i % 3 * .8f; parade[i].position = tr.At(x, d); parade[i].rotation = tr.Rot(d); parade[i].GetComponent<RiderView>().Tick(dt, 5.5f, Mathf.Cos(menuT * .7f + i) * .2f, 0, false, false, 0, 1, Mathf.Sin(menuT * .5f + i * 2) * 30); }
+            for (int i = 0; i < parade.Length; i++) { float x = -2.6f + i % 3 * 2.4f + Mathf.Sin(menuT * .7f + i) * .3f, d = lead - i / 3 * 2.8f - i % 3 * .8f; parade[i].position = tr.At(x, d); parade[i].rotation = tr.Rot(d); parade[i].GetComponent<RiderView>().Tick(dt, 5.5f, Mathf.Cos(menuT * .7f + i) * .2f, 0, 0, false, 0, 1, Mathf.Sin(menuT * .5f + i * 2) * 30); }
             menuWorld.Tick(lead, 0, menuT); float a = Mathf.Sin(menuT * .22f); cam.transform.position = tr.At(a * 3.2f, lead + 5.2f, 1.15f + .25f * Mathf.Sin(menuT * .31f)); cam.transform.LookAt(tr.At(-.2f, lead - 1.5f, .35f)); cam.fieldOfView = Screen.width > Screen.height ? 46 : 62;
         }
     }
