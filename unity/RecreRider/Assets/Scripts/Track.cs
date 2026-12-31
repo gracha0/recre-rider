@@ -6,7 +6,7 @@ namespace RecreRider
     [System.Serializable]
     public class LevelDef
     {
-        public string name, desc; public int length, gates; public float curve, hills, density, sunElevation, sunYaw; public bool night; public int seed;
+        public string name, desc; public int length, gates; public float curve, hills, density, sunElevation, sunYaw; public bool night, chase; public int seed;
         public static readonly LevelDef[] All =
         {
             new LevelDef { name = "Rue de l'École", desc = "Quartier calme, soleil doré", length = 1000, gates = 4, curve = .55f, hills = .8f, density = 1f, sunElevation = 20, sunYaw = 215, seed = 11 },

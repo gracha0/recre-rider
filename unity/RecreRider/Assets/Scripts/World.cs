@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace RecreRider
 {
     public enum ObKind { Cone, Bin, Puddle, Dog, Ball, Ramp, Car }
-    public class Obstacle { public ObKind kind; public float x, d, r, vx; public bool on, hit, passed; public Transform t; }
+    public class Obstacle { public ObKind kind; public float x, d, r, vx; public bool on, hit, passed, big; public Transform t; }
     public class Pickup { public int kind, value; public float x, d; public bool got; public Transform t; public Puzzle owner; } // 0 bonbon, 1 canette, 2 pansement, 3 nombre
     public class Gate { public Puzzle p; public float d, boardD, revealD; public bool shown, done, memoShown; public Renderer[] panels = new Renderer[3]; public TextMesh[] labels = new TextMesh[3]; public int sum; }
 
@@ -15,7 +15,7 @@ namespace RecreRider
         public static readonly float[] Lanes = { -3.6f, 0, 3.6f };
         public Track track; public readonly List<Obstacle> obs = new List<Obstacle>(); public readonly List<Pickup> picks = new List<Pickup>(); public readonly List<Gate> gates = new List<Gate>();
         public static float View = 170; public static bool SmallShadows = false; static readonly HashSet<string> Small = new HashSet<string> { "Cloture", "Haie", "Lampadaire" };
-        readonly List<(Transform t, float d)> decor = new List<(Transform, float)>(); readonly List<(float x, float d)> lampsAt = new List<(float, float)>(); readonly Light[] lampLights = new Light[4];
+        readonly List<(Transform t, float d)> decor = new List<(Transform, float)>(); readonly List<(float x, float d)> lampsAt = new List<(float, float)>(); readonly Light[] lampLights = new Light[3];
         System.Random rng; Light sun, headlight; static Font font;
         public static Font GameFont => font ? font : font = Resources.Load<Font>("Fonts/BarlowCondensed_800ExtraBold") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
@@ -64,14 +64,15 @@ namespace RecreRider
             for (float d = -50 + (s > 0 ? 11 : 0); d < track.Length + 160; d += 22) { decor.Add((Spawn("Lampadaire", s * 6.7f, d, .13f, s * -90), d)); lampsAt.Add((s * 5.7f, d)); }
             for (float d = -45 + s * 3; d < track.Length + 170; d += R(9, 14)) decor.Add((Spawn(rng.Next(2) == 0 ? "Platane" : "Tilleul", s * 7.9f, d, .13f, R(0, 360), R(.85f, 1.1f)), d));
         }
+        public static float Day = 1.7f; // lumière du ciel dans les ombres, de jour
         void Lighting(LevelDef def)
         {
             sun = new GameObject("Soleil").AddComponent<Light>(); sun.transform.SetParent(transform); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.transform.rotation = Quaternion.Euler(def.sunElevation, def.sunYaw - 180, 0);
             sun.color = def.night ? new Color(.55f, .68f, 1f) : Color.Lerp(new Color(1, .72f, .45f), new Color(1, .95f, .86f), def.sunElevation / 45f); sun.intensity = def.night ? 1.15f : 2.1f; RenderSettings.sun = sun;
             var sky = new Material(Mat("Ciel")); sky.SetFloat("_Exposure", def.night ? .24f : 1.15f); sky.SetFloat("_AtmosphereThickness", def.night ? .7f : 1.05f); sky.SetColor("_SkyTint", new Color(.45f, .5f, .56f)); RenderSettings.skybox = sky;
-            RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = def.night ? new Color(.24f, .31f, .52f) : new Color(.52f, .62f, .78f); RenderSettings.ambientEquatorColor = def.night ? new Color(.20f, .22f, .34f) : new Color(.55f, .50f, .44f); RenderSettings.ambientGroundColor = def.night ? new Color(.13f, .13f, .17f) : new Color(.24f, .22f, .19f);
+            RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = def.night ? new Color(.24f, .31f, .52f) : new Color(.52f, .62f, .78f) * Day; RenderSettings.ambientEquatorColor = def.night ? new Color(.20f, .22f, .34f) : new Color(.55f, .50f, .44f) * Day; RenderSettings.ambientGroundColor = def.night ? new Color(.13f, .13f, .17f) : new Color(.24f, .22f, .19f) * Day;
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = def.night ? .0055f : .0042f; RenderSettings.fogColor = def.night ? new Color(.07f, .10f, .19f) : new Color(.80f, .74f, .66f);
-            for (int i = 0; i < 4 && def.night; i++) { var l = lampLights[i] = new GameObject("Lampe").AddComponent<Light>(); l.transform.SetParent(transform); l.type = LightType.Point; l.range = 16; l.intensity = 32; l.color = new Color(1, .76f, .45f); }
+            for (int i = 0; i < 3 && def.night; i++) { var l = lampLights[i] = new GameObject("Lampe").AddComponent<Light>(); l.transform.SetParent(transform); l.type = LightType.Point; l.range = 16; l.intensity = 32; l.color = new Color(1, .76f, .45f); }
             if (def.night) { headlight = new GameObject("Phare du vélo").AddComponent<Light>(); headlight.transform.SetParent(transform); headlight.type = LightType.Spot; headlight.range = 32; headlight.spotAngle = 58; headlight.innerSpotAngle = 20; headlight.intensity = 90; headlight.color = new Color(1, .95f, .82f); }
             var probe = new GameObject("Reflets").AddComponent<ReflectionProbe>(); probe.transform.SetParent(transform); probe.transform.position = track.At(0, 20, 3); probe.mode = ReflectionProbeMode.Realtime; probe.refreshMode = ReflectionProbeRefreshMode.OnAwake; probe.resolution = 128; probe.size = Vector3.one * 5000; probe.boxProjection = false;
         }
@@ -85,7 +86,7 @@ namespace RecreRider
                 var p = kind == PuzzleKind.Memory ? Puzzles.Memory(rng, tier) : kind == PuzzleKind.ExactSum ? Puzzles.Exact(rng, tier) : Puzzles.Question(rng, tier);
                 var g = new Gate { p = p, d = d, revealD = p.kind == PuzzleKind.ExactSum ? 165 : 150 - diff * 22, boardD = d - Mathf.Min(170, gap * .7f) }; gates.Add(g); BuildGate(g);
             }
-            bool Free(float d) { foreach (var g in gates) if (d > g.d - (g.p.kind == PuzzleKind.ExactSum ? 160 : 32) && d < g.d + 22) return false; return d > 60 && d < track.Length - 45; }
+            bool Free(float d) { foreach (var g in gates) if (d > g.d - (g.p.kind == PuzzleKind.ExactSum ? 160 : 32) && d < g.d + 22) return false; return d > 60 && d < track.Length - (def.chase ? 115 : 45); }
             var bag = new[] { ObKind.Cone, ObKind.Cone, ObKind.Bin, ObKind.Puddle, ObKind.Dog, ObKind.Ball, ObKind.Ramp, ObKind.Ramp, ObKind.Car };
             for (float d = 80; d < track.Length - 50; d += R(24, 46) / (def.density * (1 + diff * .15f)))
             {
@@ -98,6 +99,11 @@ namespace RecreRider
             {
                 float side = rng.Next(2) == 0 ? -1 : 1; if (o.kind == ObKind.Dog || o.kind == ObKind.Ball) o.x = side * 8.3f; if (o.kind == ObKind.Car) o.x = side * 34;
                 o.t = o.kind == ObKind.Puddle ? Puddle(o) : Spawn(o.kind switch { ObKind.Cone => "Cone", ObKind.Bin => "Poubelle", ObKind.Dog => "Chien", ObKind.Ball => "Ballon", ObKind.Ramp => "Tremplin", _ => "Voiture" }, o.x, o.d, 0, o.kind == ObKind.Bin ? R(0, 360) : 0); o.t.gameObject.SetActive(false);
+            }
+            if (def.chase)
+            {   // saut final : la rue est barrée par des voitures, des tremplins occupent toute la largeur
+                float j = track.Length - 70; for (int i = -2; i <= 2; i++) { var o = Ob(ObKind.Ramp, i * 2.4f, j); o.big = true; o.t = Spawn("Tremplin", o.x, j); obs.Add(o); }
+                foreach (float x in new[] { -4.4f, 0, 4.4f }) { var o = Ob(ObKind.Car, x, j + 5.5f); o.on = true; o.t = Spawn("Voiture", x, o.d, 0, 90); obs.Add(o); }
             }
         }
         Transform Puddle(Obstacle o)
@@ -147,7 +153,7 @@ namespace RecreRider
                 bool v = !p.got && p.d > d - 8 && p.d < d + 130; if (p.t.gameObject.activeSelf != v) p.t.gameObject.SetActive(v);
                 if (v && p.kind != 3) p.t.Rotate(0, 140 * Time.deltaTime, 0, Space.World); else if (v) p.t.localScale = Vector3.one * (1 + .07f * Mathf.Sin(time * 5 + p.d));
             }
-            if (!headlight) return; int k = 0; foreach (var (lx, ld) in lampsAt) if (k < 4 && ld > d - 6 && ld < d + 40) lampLights[k++].transform.position = track.At(lx, ld, 4.7f);
+            if (!headlight) return; int k = 0; foreach (var (lx, ld) in lampsAt) if (k < 3 && ld > d - 6 && ld < d + 40) lampLights[k++].transform.position = track.At(lx, ld, 4.7f);
             headlight.transform.position = track.At(x, d + .5f, 1); headlight.transform.LookAt(track.At(x, d + 13, .1f));
         }
     }

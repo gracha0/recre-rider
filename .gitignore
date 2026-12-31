@@ -5,3 +5,5 @@ unity/RecreRider/[Ll]ogs/
 unity/RecreRider/[Uu]serSettings/
 unity/RecreRider/[Bb]uild/
 __pycache__/
+
+unity/RecreRider/Assets/Resources/PerformanceTestRun*

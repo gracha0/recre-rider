@@ -132,7 +132,7 @@ namespace RecreRider.EditorTools
     {
         static void Common()
         {
-            Setup.Run(); PlayerSettings.companyName = "gracha0"; PlayerSettings.productName = "Récré Rider"; PlayerSettings.bundleVersion = "0.3.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            Setup.Run(); PlayerSettings.companyName = "gracha0"; PlayerSettings.productName = "Récré Rider"; PlayerSettings.bundleVersion = "0.4.0"; PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var ih = ps.FindProperty("activeInputHandler"); if (ih != null) { ih.intValue = 0; ps.ApplyModifiedPropertiesWithoutUndo(); }
         }
         static void Go(BuildTarget t, string path, string[] defines, int images = 0) { var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { subtarget = images, extraScriptingDefines = defines, scenes = new[] { "Assets/Scenes/Jeu.unity" }, target = t, locationPathName = path }); if (r.summary.result != BuildResult.Succeeded) throw new System.Exception("Échec de la fabrication : " + r.summary.totalErrors + " erreurs"); }

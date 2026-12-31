@@ -50,3 +50,15 @@ for rep in (0,):
     for i, f in enumerate(mel):
         if f: q = T(bt * .95); wrap((np.sin(2 * np.pi * f * q + 5 * .02 * np.sin(2 * np.pi * 5.5 * q)) + .02 * noise(bt * .95, 1500, 5000)[:len(q)]) * np.minimum(1, q * 45) * np.exp(-q * 2.2), i * bt, .20)
 save('music', m, .75, True)
+# --- poursuite : battement de cœur, alerte, boucle de tension à 150 bpm (4 mesures en mi mineur)
+b = np.zeros(int(SR * .5)); t = T(.22); th = np.sin(2 * np.pi * (46 * t + 1.4 * (1 - np.exp(-t * 40)))) * np.exp(-t * 20); th2 = th + .3 * modal(.22, 118, [1, 1.6], [26, 34], [1, .5]); at(b, th2, 0); at(b, th2, .17, .7); save('heart', b, .85)
+t = T(.42); e = np.minimum(1, t * 60) * np.exp(-t * 5); g = np.where(t < .13, 740, 1108.7); save('warn', band(np.sign(np.sin(2 * np.pi * np.cumsum(g) / SR)), 300, 4200) * e, .55)
+bt = 60 / 150; L = int(SR * bt * 16); m = np.zeros(L); bass = [82.41, 82.41, 98, 82.41, 73.42, 82.41, 110, 98]
+for i in range(64):
+    s = i * bt / 4; q = T(bt / 4); f = bass[(i // 8) % 8] * (2 if i % 8 in (3, 6) else 1); wrap(band(np.sign(np.sin(2 * np.pi * f * q)), 40, 520 + 260 * np.sin(i / 64 * 2 * np.pi)) * np.exp(-q * 9) * np.minimum(1, q * 300), s, .42)
+    if i % 4 == 0: q = T(.2); wrap(np.sin(2 * np.pi * (48 * q + 3 * (1 - np.exp(-q * 34)))) * np.exp(-q * 15), s, .85)
+    if i % 8 == 4: wrap(noise(.16, 900, 6500) * np.exp(-T(.16) * 26), s, .5)
+    wrap(noise(.03, 7000, 15000) * np.exp(-T(.03) * 130), s, .13 if i % 2 else .2)
+for i, f in enumerate([329.63, 0, 392, 329.63, 466.16, 0, 440, 392]): 
+    if f: q = T(bt * 1.8); wrap(sum(band(np.sign(np.sin(2 * np.pi * f * d * q)), 200, 1700) for d in (1, 1.006)) * np.minimum(1, q * 12) * np.exp(-q * 2.2), i * bt * 2, .13)
+save('chase', m, .75, True)
